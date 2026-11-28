@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const multer = require('multer');
+const { httpError } = require('./error');
 
 const uploadDirectory = path.join(__dirname, '..', 'public', 'uploads', 'artists');
 fs.mkdirSync(uploadDirectory, { recursive: true });
@@ -19,7 +20,7 @@ const fileFilter = (req, file, callback) => {
     if (['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)) {
         callback(null, true);
     } else {
-        callback(new Error('Profile picture must be a JPG, PNG, or WebP image'));
+        callback(httpError(400, 'Profile picture must be a JPG, PNG, or WebP image'));
     }
 };
 

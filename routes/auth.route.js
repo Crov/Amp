@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/auth.controller');
+const { httpError } = require('../middleware/error');
 const { body, validationResult } = require('express-validator');
 
 const validateRegistration = [
@@ -35,13 +36,24 @@ const validateLogin = [
 const validationResults = (req, res, next) => {
     const result = validationResult(req);
     if (!result.isEmpty()) {
-        return res.status(400).json({ errors: result.array() });
+        return next(httpError(
+            400,
+            result.array().map(item => item.msg).join('; ')
+        ));
     }
     next();
 }
 
-
-router.post('/register', validateRegistration, validationResults, authController.register);
+router.get('/login', (req, res) => {
+    res.render('login');
+});
 router.post('/login', validateLogin, validationResults, authController.login);
+
+router.get('/register', (req, res) => {
+    res.render('register');
+});
+router.post('/register', validateRegistration, validationResults, authController.register);
+
+router.get('/logout', authController.logout);
 
 module.exports = router;

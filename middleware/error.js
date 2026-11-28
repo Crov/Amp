@@ -1,3 +1,9 @@
+exports.httpError = (status, message) => {
+    const error = new Error(message);
+    error.status = status;
+    return error;
+};
+
 exports.notFound = (req, res) => {
     res.status(404).render('error', {
         code: '404',
@@ -6,9 +12,12 @@ exports.notFound = (req, res) => {
 };
 
 exports.server = (err, req, res, next) => {
-    console.error(err);
-    res.status(err.status || 500).render('error', {
-        code: String(err.status || 500),
-        message: err.status === 403 ? 'Access denied' : 'Something went wrong'
+    const status = err.status || 500;
+
+    res.status(status).render('error', {
+        code: String(status),
+        message: status >= 500
+            ? 'Something went wrong'
+            : (err.message || 'Request failed')
     });
 };

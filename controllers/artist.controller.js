@@ -4,6 +4,7 @@ const Album = require('../models/album.model');
 const { getUserPlaylists } = require('./user.controller');
 const fs = require('fs');
 const mongoose = require('mongoose');
+const { httpError } = require('../middleware/error');
 
 const removeUploadedFile = (req) => {
     if (req.file) {
@@ -25,9 +26,7 @@ exports.createArtist = async (req, res, next) => {
         const bio = req.body.bio?.trim();
         if (!username || username.length < 3 || username.length > 26) {
             removeUploadedFile(req);
-            return res.status(400).render('artistPortal', {
-                error: 'Artist name must be between 3 and 26 characters.'
-            });
+            return next(httpError(400, 'Artist name must be between 3 and 26 characters'));
         }
 
         const artist = await Artist.create({
@@ -55,18 +54,12 @@ exports.getArtistProfile = async (req, res, next) => {
         const artistId = req.params.id;
 
         if (!mongoose.Types.ObjectId.isValid(artistId)) {
-            return res.status(404).render('error', {
-                code: '404',
-                message: 'Artist not found'
-            });
+            return next(httpError(404, 'Artist not found'));
         }
 
         const artist = await Artist.findById(artistId).populate('songs').populate('albums');
         if (!artist) {
-            return res.status(404).render('error', {
-                code: '404',
-                message: 'Artist not found'
-            });
+            return next(httpError(404, 'Artist not found'));
         }
         const playlists = req.user
             ? await getUserPlaylists(req.user._id)

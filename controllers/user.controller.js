@@ -3,6 +3,7 @@ const Playlist = require('../models/playlist.model');
 const Artist = require('../models/artist.model');
 const Song = require('../models/song.model');
 const mongoose = require('mongoose');
+const { httpError } = require('../middleware/error');
 
 const getUserPlaylists = (userId) =>
     Playlist.find({ owner: userId }).sort({ updatedAt: -1 });
@@ -12,10 +13,7 @@ exports.getUserProfile = async (req, res, next) => {
         const userId = req.params.id;
 
         if (!mongoose.Types.ObjectId.isValid(userId)) {
-            return res.status(404).render('error', {
-                code: '404',
-                message: 'User not found'
-            });
+            return next(httpError(404, 'User not found'));
         }
 
         const user = await User.findById(userId)
@@ -36,10 +34,7 @@ exports.getUserProfile = async (req, res, next) => {
             });
 
         if (!user) {
-            return res.status(404).render('error', {
-                code: '404',
-                message: 'User not found'
-            });
+            return next(httpError(404, 'User not found'));
         }
 
         const playlists = await getUserPlaylists(userId);
@@ -63,34 +58,22 @@ exports.getUserProfile = async (req, res, next) => {
 exports.recordRecentlyPlayed = async (req, res, next) => {
     try {
         if (req.user.id !== req.params.id) {
-            return res.status(403).render('error', {
-                code: '403',
-                message: 'Access denied'
-            });
+            return next(httpError(403, 'Access denied'));
         }
 
         if (!mongoose.Types.ObjectId.isValid(req.params.id) ||
             !mongoose.Types.ObjectId.isValid(req.params.songId)) {
-            return res.status(404).render('error', {
-                code: '404',
-                message: 'Song not found'
-            });
+            return next(httpError(404, 'Song not found'));
         }
 
         const song = await Song.findById(req.params.songId);
         if (!song) {
-            return res.status(404).render('error', {
-                code: '404',
-                message: 'Song not found'
-            });
+            return next(httpError(404, 'Song not found'));
         }
 
         const user = await User.findById(req.params.id);
         if (!user) {
-            return res.status(404).render('error', {
-                code: '404',
-                message: 'User not found'
-            });
+            return next(httpError(404, 'User not found'));
         }
 
         const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
