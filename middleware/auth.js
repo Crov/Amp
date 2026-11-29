@@ -25,6 +25,12 @@ exports.authenticateToken = (req, res, next) => {
 };
 
 exports.populateUser = async (req, res, next) => {
+    const clearUser = () => {
+        res.clearCookie('amp_token');
+        res.locals.currentUser = null;
+        req.user = null;
+    };
+
     const token = getToken(req);
 
     if (!token) {
@@ -38,8 +44,7 @@ exports.populateUser = async (req, res, next) => {
         const user = await User.findById(verified.id).select('username profilePicture role');
 
         if (!user) {
-            res.clearCookie('amp_token');
-            res.locals.currentUser = null;
+            clearUser();
             return next();
         }
 
@@ -47,18 +52,23 @@ exports.populateUser = async (req, res, next) => {
         res.locals.currentUser = user;
         next();
     } catch (err) {
-        res.clearCookie('amp_token');
-        res.locals.currentUser = null;
-        req.user = null;
+        clearUser();
         next();
     }
 };
 
 exports.authorize = (roles) => {
-    return (req, res, next) => {
-        if (!roles.includes(req.user.role)) {
-            return next(httpError(403, 'Access denied'));
+    return async (req, res, next) => {
+        try {
+            const user = await User.findById(req.user.id);
+            if (!user || !roles.includes(user.role)) {
+                return next(httpError(403, 'Access denied'));
+            }
+
+            req.user = user;
+            next();
+        } catch (error) {
+            next(error);
         }
-        next();
     };
 };

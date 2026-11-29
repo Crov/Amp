@@ -14,6 +14,8 @@ exports.notFound = (req, res) => {
 exports.server = (err, req, res, next) => {
     const status = err.status || 500;
 
+    if (status >= 500) console.error(err);
+
     res.status(status).render('error', {
         code: String(status),
         message: status >= 500

@@ -1,11 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: code + ' - Amp', stylesheets: ['/css/base.css', '/css/nav.css', '/css/auth.css'] }) %>
+    <%- include('partials/head', { title: code + ' - Amp', stylesheets: ['/css/auth.css'] }) %>
 </head>
 <body>
-    <%- include('partials/brand') %>
-
+    <%- include('partials/nav') %>
     <main class="error-page">
         <div class="background-text">
             <span><%= code %></span>

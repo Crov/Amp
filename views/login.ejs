@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: 'Login - Amp', stylesheets: ['/css/base.css', '/css/nav.css', '/css/auth.css'] }) %>
+    <%- include('partials/head', { title: 'Login - Amp', stylesheets: ['/css/auth.css'] }) %>
 </head>
 <body>
-    <%- include('partials/brand') %>
+    <%- include('partials/nav', { minimal: true }) %>
     <main class="page">
         <div class="background-text">
             <span>AMP</span>
@@ -28,6 +28,5 @@
             <a id="auth-alt" href="/register">Don't have an account? <b>Register</b></a>
         </section>
     </main>
-
 </body>
 </html>

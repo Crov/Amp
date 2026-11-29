@@ -9,14 +9,6 @@ nav {
     gap: 12px;
     padding: 20px 36px;
     background: linear-gradient(to bottom, rgba(3, 8, 9, 0.72), rgba(3, 8, 9, 0));
-    pointer-events: auto;
-    font-family: Inter, ui-sans-serif, -apple-system, "Segoe UI", sans-serif;
-}
-
-.brand,
-.nav-artist-portal,
-.nav-profile-menu {
-    pointer-events: auto;
 }
 
 .nav-actions {
@@ -26,91 +18,43 @@ nav {
     margin-left: auto;
 }
 
-.nav-artist-portal {
-    margin-right: 0;
+.nav-btn,
+.nav-profile-menu {
+    display: flex;
+    align-items: center;
     border: 1px solid transparent;
-    padding: 10px 14px;
     border-radius: 999px;
     background: var(--glass);
     box-shadow: var(--shadow-medium);
     backdrop-filter: blur(var(--glass-blur));
     color: var(--text);
     text-decoration: none;
+    transition:
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        transform 180ms ease;
+}
+
+.nav-btn {
+    padding: 10px 14px;
     font-size: 14px;
     font-weight: 800;
 }
 
-.brand {
-    position: fixed;
-    top: 28px;
-    left: 36px;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--text);
-    font-size: 17px;
-    font-weight: 850;
-    text-decoration: none;
-    transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
-}
-
-.brand-mark {
-    width: 34px;
-    height: 34px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: var(--glass);
-    box-shadow: var(--shadow-small);
-    backdrop-filter: blur(var(--glass-blur));
-    border: transparent 1px solid;
-    transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
-}
-
-.brand:hover .brand-mark{
-    border-color: var(--primary);
-    background: rgba(28, 28, 28, 0.88);
-    box-shadow: var(--shadow-raised);
-}
-
-.brand:hover {
-    transform: translateY(-2px) scale(1.02);
-}
-
-.brand-mark img {
-    width: 22px;
-    height: 22px;
-    filter: brightness(0) invert(1);
-}
-
-.brand:hover .brand-mark img {
-    filter: brightness(0) saturate(100%) invert(100%) sepia(75%) saturate(1965%) hue-rotate(16deg) brightness(107%) contrast(87%);
-}
-
-nav .brand {
-    position: static;
-}
-
 .nav-profile-menu {
-    display: flex;
-    align-items: center;
     gap: 10px;
-    border: 1px solid transparent;
     padding: 5px 5px 5px 16px;
-    border-radius: 999px;
-    background: var(--glass);
-    box-shadow: var(--shadow-medium);
-    backdrop-filter: blur(var(--glass-blur));
-    color: var(--text);
-    text-decoration: none;
-    transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
+.nav-btn:hover,
 .nav-profile-menu:hover {
     border-color: var(--primary);
     box-shadow: var(--shadow-raised);
+}
+
+.nav-btn:hover,
+.nav-profile-menu:hover,
+a.brand:hover {
     transform: translateY(-2px) scale(1.02);
 }
 
@@ -131,28 +75,46 @@ nav .brand {
     font-weight: 800;
 }
 
-@media (max-width: 540px) {
-    .brand {
-        top: 18px;
-        left: 18px;
-    }
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 850;
+    text-decoration: none;
+    transition: transform 180ms ease;
+}
 
-    nav {
-        height: 74px;
-        padding: 16px 18px;
-    }
+.brand-mark {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: var(--glass);
+    box-shadow: var(--shadow-small);
+    backdrop-filter: blur(var(--glass-blur));
+    transition:
+        border-color 180ms ease,
+        background 180ms ease,
+        box-shadow 180ms ease;
+}
 
-    .nav-profile-menu {
-        height: 48px;
-        padding: 0 7px;
-    }
+a.brand:hover .brand-mark {
+    border-color: var(--primary);
+    background: rgba(28, 28, 28, 0.88);
+    box-shadow: var(--shadow-raised);
+}
 
-    .nav-profile-picture {
-        width: 34px;
-        height: 34px;
-    }
+.brand-mark img {
+    width: 22px;
+    height: 22px;
+    filter: brightness(0) invert(1);
+}
 
-    .nav-profile-username {
-        display: none;
-    }
+a.brand:hover .brand-mark img {
+    filter: brightness(0) saturate(100%) invert(100%) sepia(75%) saturate(1965%) hue-rotate(16deg) brightness(107%) contrast(87%);
 }

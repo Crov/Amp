@@ -1,9 +1,58 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: 'Home - Amp', stylesheets: ['/css/base.css', '/css/nav.css'] }) %>
+    <%- include('partials/head', { title: 'Home - Amp' }) %>
 </head>
 <body>
     <%- include('partials/nav') %>
+    <main class="app-layout">
+        <%- include('partials/side-library') %>
+        <section class="page-content">
+            <section class="content-section">
+                <h2 class="section-title">Recent Songs</h2>
+                <div class="card-row">
+                    <% if (songs.length === 0) { %>
+                        <p class="placeholder-text">No songs yet.</p>
+                    <% } else songs.forEach(song => { %>
+                        <a class="card" href="<%= song.artist ? '/artists/' + song.artist._id : '#' %>">
+                            <img src="<%= song.coverImage || '/default_pfp.svg' %>" alt="">
+                            <div>
+                                <h3><%= song.title %></h3>
+                                <h4><%= song.artist?.username || 'Unknown artist' %></h4>
+                            </div>
+                        </a>
+                    <% }) %>
+                </div>
+            </section>
+
+            <section class="content-section">
+                <h2 class="section-title">Artists</h2>
+                <div class="card-row">
+                    <% if (artists.length === 0) { %>
+                        <p class="placeholder-text">No artists yet.</p>
+                    <% } else artists.forEach(artist => { %>
+                        <a class="card" href="/artists/<%= artist._id %>">
+                            <img src="<%= artist.profilePicture || '/default_pfp.svg' %>" alt="">
+                            <h3><%= artist.username %></h3>
+                        </a>
+                    <% }) %>
+                </div>
+            </section>
+
+            <section class="content-section">
+                <h2 class="section-title">Playlists</h2>
+                <div class="card-row">
+                    <% if (playlists.length === 0) { %>
+                        <p class="placeholder-text">No playlists yet.</p>
+                    <% } else playlists.forEach(playlist => { %>
+                        <a class="card" href="/playlists/<%= playlist._id %>">
+                            <img src="<%= playlist.playlistImage || '/default_pfp.svg' %>" alt="">
+                            <h3><%= playlist.name %></h3>
+                        </a>
+                    <% }) %>
+                </div>
+            </section>
+        </section>
+    </main>
 </body>
 </html>

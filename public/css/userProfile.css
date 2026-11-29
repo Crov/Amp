@@ -1,45 +1,17 @@
-body {
-    min-height: 100dvh;
-    background:
-        radial-gradient(
-            circle at 50% 50%,
-            #102013 0,
-            #071217 75%,
-            transparent 100%
-        ),
-        #070d12;
-    background-attachment: fixed;
-    background-repeat: no-repeat;
-    background-size: cover;
-}
-
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    pointer-events: none;
-    opacity: 0.055;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='.75'/%3E%3C/svg%3E");
-}
-
-main {
-    display: grid;
+.profile-layout {
     grid-template-columns: 200px 280px minmax(500px, 1fr) 280px;
-    margin-top: 0;
-    min-height: 100dvh;
-    font-family: Inter, ui-sans-serif, -apple-system, "Segoe UI", sans-serif;
 }
 
 .user-info {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 140px 0;
     gap: 15px;
-    background-color: var(--glass);
-    backdrop-filter: blur(var(--glass-blur));
-    box-shadow: var(--shadow-raised);
+    padding: 140px 0;
+}
+
+.user-role {
+    text-transform: capitalize;
 }
 
 .profile-picture {
@@ -47,64 +19,6 @@ main {
     height: 120px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.08);
-}
-
-.user-content {
-    display: flex;
-    flex-direction: column;
-    gap: 50px;
-    height: auto;
-    min-height: 100dvh;
-    padding: 100px 50px;
-}
-
-.profile-section {
-    display: flex;
-    flex-direction: column;
-}
-
-.playlist-cards, .liked-cards, .artist-cards {
-    position: relative;
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 14px;
-    width: 100%;
-    overflow: hidden;
-    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 50px), transparent 100%);
-}
-
-.profile-card {
-    flex: 0 0 160px;
-    width: 160px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-width: 0;
-}
-
-.profile-card img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    height: auto;
-    border-radius: 8px;
-    object-fit: cover;
-}
-
-.profile-card > div {
-    width: 100%;
-}
-
-.profile-card h3,
-.profile-card h4 {
-    width: 100%;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-}
-
-.profile-card h4 {
-    margin-top: 4px;
-    font-weight: 500;
 }
 
 .recently-played {
@@ -115,22 +29,18 @@ main {
 .recent-cards {
     display: grid;
     gap: 12px;
-    width: 100%;
-}
-
-.recent-cards:has(.placeholder-text) {
-    place-items: start;
-    min-height: 180px;
-}
-
-.recent-cards .placeholder-text {
-    text-align: left;
 }
 
 .recent-song-card {
     display: grid;
     grid-template-columns: 48px 1fr;
     column-gap: 10px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.recent-song-card:hover h3 {
+    color: var(--primary);
 }
 
 .recent-song-card img {
@@ -138,26 +48,5 @@ main {
     width: 48px;
     height: 48px;
     border-radius: 6px;
-    object-fit: cover;
-}
-
-.placeholder-text {
-    text-align: center;
-    color: rgba(68, 112, 61, 0.5);
-}
-
-.section-title {
-    margin-bottom: 24px;
-}
-
-.recently-played > .placeholder-text {
-    text-align: left;
-}
-
-.playlist-image {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1 / 1;
-    border-radius: 8px;
     object-fit: cover;
 }

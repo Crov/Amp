@@ -5,15 +5,25 @@ const auth = require('../middleware/auth');
 const artistUpload = require('../middleware/artistUpload');
 const { httpError } = require('../middleware/error');
 
-router.get('/portal', auth.authenticateToken, artistController.getArtistPortal);
-router.post('/', auth.authenticateToken, (req, res, next) => {
+const requireArtistAccess = [
+    auth.authenticateToken,
+    auth.authorize(['artist', 'admin'])
+];
+
+const handleUpload = (req, res, next) => {
     artistUpload.single('profilePicture')(req, res, (error) => {
         if (!error) return next();
-
         return next(httpError(400, error.message));
     });
-}, artistController.createArtist);
+};
+
+router.get('/portal', ...requireArtistAccess, artistController.getArtistPortal);
+router.get('/new', ...requireArtistAccess, (req, res) => res.render('createArtist'));
+router.post('/', ...requireArtistAccess, handleUpload, artistController.createArtist);
 
 router.get('/:id', artistController.getArtistProfile);
+router.get('/:id/manage', ...requireArtistAccess, artistController.getManageArtist);
+router.post('/:id/manage', ...requireArtistAccess, handleUpload, artistController.updateArtist);
+router.post('/:id/delete', ...requireArtistAccess, artistController.deleteArtist);
 
 module.exports = router;

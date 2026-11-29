@@ -1,6 +1,6 @@
-<a class="brand" href="/">
+<<%- locals.isStatic ? 'div' : 'a href="/"' %> class="brand">
     <span class="brand-mark">
         <img src="/brandmark.svg" alt="">
     </span>
     <span>Amp</span>
-</a>
+</<%- locals.isStatic ? 'div' : 'a' %>>

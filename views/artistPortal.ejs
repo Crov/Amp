@@ -1,33 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: 'Create artist - Amp', stylesheets: ['/css/base.css', '/css/nav.css', '/css/auth.css'] }) %>
+    <%- include('partials/head', { title: 'Artist Portal - Amp' }) %>
 </head>
 <body>
     <%- include('partials/nav') %>
-    <main class="page">
-        <section class="auth-card">
-            <h1>Create your artist profile</h1>
-
-            <% if (typeof error !== 'undefined') { %>
-                <p><%= error %></p>
-            <% } %>
-
-            <form class="auth-form" action="/artists" method="POST" enctype="multipart/form-data">
-                <label class="field">
-                    <span>Artist name</span>
-                    <input type="text" name="username" minlength="3" maxlength="26" required>
-                </label>
-                <label class="field">
-                    <span>Bio</span>
-                    <textarea name="bio"></textarea>
-                </label>
-                <label class="field">
-                    <span>Profile picture</span>
-                    <input type="file" name="profilePicture" accept="image/jpeg,image/png,image/webp">
-                </label>
-                <button class="submit" type="submit">Create artist</button>
-            </form>
+    <main class="app-layout">
+        <%- include('partials/side-library') %>
+        <section class="page-content">
+            <section class="content-section">
+                <h2 class="section-title">Your artists</h2>
+                <div class="card-grid">
+                    <% artists.forEach(artist => { %>
+                        <a class="card" href="/artists/<%= artist._id %>/manage">
+                            <img src="<%= artist.profilePicture || '/default_pfp.svg' %>" alt="">
+                            <h3><%= artist.username %></h3>
+                        </a>
+                    <% }) %>
+                    <a class="card" href="/artists/new">
+                        <span class="card-add">+</span>
+                        <h3>Create artist</h3>
+                    </a>
+                </div>
+            </section>
         </section>
     </main>
 </body>
