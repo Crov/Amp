@@ -48,12 +48,34 @@ exports.getUserProfile = async (req, res, next) => {
             playlists,
             songs: user.likedSongs,
             artists: user.followedArtists,
-            recentlyPlayed
+            recentlyPlayed,
+            assigned: req.query.assigned === '1'
         });
     } catch (error) {
         next(error);
     }
 }
+
+exports.assignArtist = async (req, res, next) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return next(httpError(404, 'User not found'));
+        }
+
+        const user = await User.findOneAndUpdate(
+            { _id: req.params.id, role: 'user' },
+            { $set: { role: 'artist' } },
+            { new: true, runValidators: true }
+        );
+        if (!user) {
+            return next(httpError(409, 'Only regular users can be assigned as artists'));
+        }
+
+        res.redirect(`/users/${user._id}?assigned=1`);
+    } catch (error) {
+        next(error);
+    }
+};
 
 exports.recordRecentlyPlayed = async (req, res, next) => {
     try {

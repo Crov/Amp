@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'Manage ' + artist.username + ' - Amp', stylesheets: ['/css/auth.css'] }) %>
+</head>
+<body>
+    <%- include('partials/nav') %>
+    <main class="page">
+        <section class="auth-card">
+            <h1>Manage artist</h1>
+
+            <form class="auth-form" action="/artists/<%= artist._id %>/manage" method="POST" enctype="multipart/form-data">
+                <label class="field">
+                    <span>Artist name</span>
+                    <input type="text" name="username" value="<%= artist.username %>" minlength="3" maxlength="26" required>
+                </label>
+                <label class="field">
+                    <span>Bio</span>
+                    <textarea name="bio"><%= artist.bio || '' %></textarea>
+                </label>
+                <label class="field">
+                    <span>Profile picture (leave empty to keep current)</span>
+                    <input type="file" name="profilePicture" accept="image/jpeg,image/png,image/webp">
+                </label>
+                <button class="submit" type="submit">Save changes</button>
+            </form>
+
+            <form action="/artists/<%= artist._id %>/delete" method="POST"
+                  onsubmit="return confirm('Delete this artist and all of their songs and albums? This cannot be undone.')">
+                <button class="danger-btn" type="submit">Delete artist</button>
+            </form>
+
+            <a id="auth-alt" href="/artists/<%= artist._id %>">Back to profile</a>
+        </section>
+    </main>
+</body>
+</html>

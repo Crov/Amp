@@ -1,19 +1,20 @@
 <nav>
-    <%- include('brand') %>
-    <% if (currentUser) { %>
+    <%- include('brand', { isStatic: locals.minimal }) %>
+    <% if (!locals.minimal) { %>
+        <% const me = locals.currentUser; %>
         <div class="nav-actions">
-            <a class="nav-artist-portal" href="/artists/portal">Artist Portal</a>
-            <a class="nav-profile-menu" href="/users/<%= currentUser._id %>">
-                <span class="nav-profile-username"><%= currentUser.username %></span>
-                <img class="nav-profile-picture" src="<%= currentUser.profilePicture || '/default_pfp.svg' %>" alt="" fill="currentColor">
-            </a>
-        </div>
-    <% } else { %>
-        <div class="nav-actions">
-            <a class="nav-artist-portal" href="/login">Log in</a>
-            <a class="nav-profile-menu" href="/register">
-                <span class="nav-profile-username">Register</span>
-            </a>
+            <% if (me) { %>
+                <% if (['artist', 'admin'].includes(me.role)) { %>
+                    <a class="nav-btn" href="/artists/portal">Artist Portal</a>
+                <% } %>
+                <a class="nav-profile-menu" href="/users/<%= me._id %>">
+                    <span class="nav-profile-username"><%= me.username %></span>
+                    <img class="nav-profile-picture" src="<%= me.profilePicture || '/default_pfp.svg' %>" alt="">
+                </a>
+            <% } else { %>
+                <a class="nav-btn" href="/login">Log in</a>
+                <a class="nav-btn" href="/register">Register</a>
+            <% } %>
         </div>
     <% } %>
 </nav>

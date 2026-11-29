@@ -3,12 +3,12 @@ const path = require('path');
 const multer = require('multer');
 const { httpError } = require('./error');
 
-const uploadDirectory = path.join(__dirname, '..', 'public', 'uploads', 'artists');
-fs.mkdirSync(uploadDirectory, { recursive: true });
+const uploadDir = path.join(__dirname, '..', 'public', 'uploads', 'artists');
+fs.mkdirSync(uploadDir, { recursive: true });
 
 const storage = multer.diskStorage({
     destination: (req, file, callback) => {
-        callback(null, uploadDirectory);
+        callback(null, uploadDir);
     },
     filename: (req, file, callback) => {
         const extension = path.extname(file.originalname).toLowerCase();

@@ -1,19 +1,22 @@
+require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cookieParser = require('cookie-parser');
 const auth = require('./middleware/auth');
+const library = require('./middleware/library');
 const errorMiddleware = require('./middleware/error');
-require('dotenv').config();
+const homeController = require('./controllers/home.controller');
 
 const app = express();
+const port = process.env.PORT || 3000;
 
 async function main() {
     try {
         await mongoose.connect(process.env.MONGODB_URI);
         console.log('MongoDB connected');
 
-        app.listen(process.env.PORT || 3000, '0.0.0.0', () => {
-            console.log(`Server is running on port ${process.env.PORT}`);
+        app.listen(port, '0.0.0.0', () => {
+            console.log(`Server is running on port ${port}`);
         });
     } catch (err) {
         console.error('MongoDB connection error: ', err);
@@ -30,6 +33,7 @@ app.set('view engine', 'ejs');
 app.set('views', './views');
 
 app.use(auth.populateUser);
+app.use(library.populateLibrary);
 
 app.get('/', (req, res) => {
     return res.locals.currentUser
@@ -37,9 +41,7 @@ app.get('/', (req, res) => {
         : res.redirect('/register');
 });
 
-app.get('/home', auth.authenticateToken, (req, res) => {
-    res.render('home');
-});
+app.get('/home', auth.authenticateToken, homeController.getHome);
 
 app.use('/', require('./routes/auth.route'));
 app.use('/users', require('./routes/user.route'));

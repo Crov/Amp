@@ -1,8 +1,22 @@
 <aside class="side-library">
-    <% playlists.forEach(playlist => { %>
-        <div class="playlist-card">
-            <img src="<%= playlist.playlistImage || '/default_pfp.svg' %>" alt="">
-            <h3 class="playlist-name"><%= playlist.name %></h3>
-        </div>
-    <% }) %>
+    <h2 class="library-title">Your Library</h2>
+
+    <div class="library-list">
+        <% if (libraryPlaylists.length === 0) { %>
+            <p class="placeholder-text">No playlists yet.</p>
+        <% } else libraryPlaylists.forEach(playlist => { %>
+            <a class="library-item" href="/playlists/<%= playlist._id %>">
+                <img src="<%= playlist.playlistImage || '/default_pfp.svg' %>" alt="">
+                <div class="library-item-text">
+                    <h3><%= playlist.name %></h3>
+                    <p>Playlist</p>
+                </div>
+            </a>
+        <% }) %>
+        <form class="logout-form" action="/logout" method="POST">
+            <button type="submit" class="logout">
+                Log out
+            </button>
+        </form>
+    </div>
 </aside>
