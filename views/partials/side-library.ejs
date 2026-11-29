@@ -1,10 +1,17 @@
 <aside class="side-library">
     <h2 class="library-title">Your Library</h2>
 
+    <% if (locals.currentUser) { %>
+        <a class="library-item" href="/playlists/new">
+            <span class="library-new-icon">+</span>
+            <div class="library-item-text">
+                <h3>New playlist</h3>
+            </div>
+        </a>
+    <% } %>
+
     <div class="library-list">
-        <% if (libraryPlaylists.length === 0) { %>
-            <p class="placeholder-text">No playlists yet.</p>
-        <% } else libraryPlaylists.forEach(playlist => { %>
+        <% libraryPlaylists.forEach(playlist => { %>
             <a class="library-item" href="/playlists/<%= playlist._id %>">
                 <img src="<%= playlist.playlistImage || '/default_pfp.svg' %>" alt="">
                 <div class="library-item-text">

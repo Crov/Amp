@@ -59,11 +59,7 @@
     transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 
-.library-item:hover {
-    background: var(--glass);
-    border-color: var(--primary);
-    transform: translateY(-1px);
-}
+
 
 .library-item img {
     flex: 0 0 44px;
@@ -99,6 +95,23 @@
 
 .library-item:hover h3 {
     color: var(--primary);
+}
+
+.library-new-icon {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 2px dashed var(--line);
+    border-radius: 8px;
+    color: var(--primary);
+    font-size: 24px;
+    transition: border-color 180ms ease;
+}
+
+.library-item:hover .library-new-icon {
+    border-color: var(--primary);
 }
 
 .content-section {
