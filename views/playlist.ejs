@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: playlist.name + ' - Playlist', stylesheets: ['/css/playlist.css'] }) %>
+</head>
+<body>
+    <%- include('partials/nav') %>
+    <main class="app-layout playlist-layout">
+        <%- include('partials/side-library') %>
+
+        <section class="playlist-info glass-panel">
+            <img class="playlist-cover" src="<%= playlist.playlistImage || '/default_pfp.svg' %>" alt="">
+            <h2><%= playlist.name %></h2>
+            <h4>By <a class="playlist-owner" href="/users/<%= playlist.owner._id %>"><%= playlist.owner.username %></a></h4>
+            <% if (playlist.description) { %>
+                <p class="playlist-description"><%= playlist.description %></p>
+            <% } %>
+            <h4 class="playlist-details">
+                <%= playlist.isPublic ? 'Public' : 'Private' %> · <%= songs.length %> <%= songs.length === 1 ? 'song' : 'songs' %>
+            </h4>
+        </section>
+
+        <section class="page-content">
+            <section class="content-section">
+                <h2 class="section-title">Songs</h2>
+                <div class="playlist-songs">
+                    <% if (songs.length === 0) { %>
+                        <p class="placeholder-text">This playlist doesn't have any songs yet.</p>
+                    <% } else songs.forEach(({ song }, index) => { %>
+                        <a class="playlist-song" href="/songs/<%= song._id %>">
+                            <span class="playlist-song-index"><%= index + 1 %></span>
+                            <img src="<%= song.coverImage || '/default_pfp.svg' %>" alt="">
+                            <div class="playlist-song-text">
+                                <h3><%= song.title %></h3>
+                                <h4><%= song.artist?.username || 'Unknown artist' %></h4>
+                            </div>
+                            <span class="playlist-song-duration"><%= formatDuration(song.duration) %></span>
+                        </a>
+                    <% }) %>
+                </div>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

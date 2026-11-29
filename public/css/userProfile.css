@@ -12,6 +12,22 @@
 
 .user-role {
     text-transform: capitalize;
+    color: #9a9a94;
+    font-size: 13px;
+    font-weight: 500;
+    padding-bottom: 10px;
+}
+
+.admin-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    padding: 0 24px;
+}
+
+.admin-controls .action-btn {
+    width: 100%;
 }
 
 .profile-picture {

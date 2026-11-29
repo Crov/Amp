@@ -48,12 +48,28 @@
     gap: 14px;
 }
 
+a.song-card {
+    color: inherit;
+    text-decoration: none;
+}
+
+a.song-card:hover h3 {
+    color: var(--primary);
+}
+
 .song-card img,
 .album-card img {
     width: 64px;
     height: 64px;
     border-radius: 8px;
     object-fit: cover;
+}
+
+.artist-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 24px 24px 0;
 }
 
 .bio {

@@ -1,0 +1,75 @@
+.song-header {
+    display: flex;
+    align-items: flex-end;
+    gap: 32px;
+}
+
+.song-cover {
+    flex: 0 0 240px;
+    width: 240px;
+    height: 240px;
+    border-radius: 16px;
+    object-fit: cover;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: var(--shadow-large);
+}
+
+.song-details {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.song-title {
+    font-size: 48px;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    font-weight: 850;
+    overflow-wrap: anywhere;
+}
+
+.song-meta {
+    color: #9a9a94;
+    font-size: 14px;
+}
+
+.song-meta a {
+    color: var(--text);
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.song-meta a:hover {
+    color: var(--primary);
+}
+
+.song-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.playlist-picker {
+    display: flex;
+    gap: 8px;
+}
+
+.playlist-picker select {
+    max-width: 200px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: rgba(10, 10, 10, 0.72);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+}
+
+.song-notice {
+    color: var(--primary);
+    font-size: 13px;
+}

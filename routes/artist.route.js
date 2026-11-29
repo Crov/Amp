@@ -22,6 +22,7 @@ router.get('/new', ...requireArtistAccess, (req, res) => res.render('createArtis
 router.post('/', ...requireArtistAccess, handleUpload, artistController.createArtist);
 
 router.get('/:id', artistController.getArtistProfile);
+router.post('/:id/follow', auth.authenticateToken, artistController.toggleFollow);
 router.get('/:id/manage', ...requireArtistAccess, artistController.getManageArtist);
 router.post('/:id/manage', ...requireArtistAccess, handleUpload, artistController.updateArtist);
 router.post('/:id/delete', ...requireArtistAccess, artistController.deleteArtist);

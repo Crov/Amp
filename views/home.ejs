@@ -14,13 +14,17 @@
                     <% if (songs.length === 0) { %>
                         <p class="placeholder-text">No songs yet.</p>
                     <% } else songs.forEach(song => { %>
-                        <a class="card" href="<%= song.artist ? '/artists/' + song.artist._id : '#' %>">
-                            <img src="<%= song.coverImage || '/default_pfp.svg' %>" alt="">
-                            <div>
+                        <div class="card card-song">
+                            <a class="card-link" href="/songs/<%= song._id %>">
+                                <img src="<%= song.coverImage || '/default_pfp.svg' %>" alt="">
                                 <h3><%= song.title %></h3>
-                                <h4><%= song.artist?.username || 'Unknown artist' %></h4>
-                            </div>
-                        </a>
+                            </a>
+                            <% if (song.artist) { %>
+                                <h4><a class="card-artist" href="/artists/<%= song.artist._id %>"><%= song.artist.username %></a></h4>
+                            <% } else { %>
+                                <h4 class="card-artist">Unknown artist</h4>
+                            <% } %>
+                        </div>
                     <% }) %>
                 </div>
             </section>

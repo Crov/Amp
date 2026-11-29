@@ -13,6 +13,16 @@
                 <img class="profile-picture" src="<%= artist.profilePicture || '/default_pfp.svg' %>" alt="">
                 <h2><%= artist.username %></h2>
             </div>
+            <% if (locals.currentUser) { %>
+                <div class="artist-actions">
+                    <form action="/artists/<%= artist._id %>/follow" method="POST">
+                        <button class="action-btn <%= following ? 'active' : '' %>" type="submit"><%= following ? 'Following' : 'Follow' %></button>
+                    </form>
+                    <% if (canManage) { %>
+                        <a class="action-btn" href="/artists/<%= artist._id %>/manage">Manage artist</a>
+                    <% } %>
+                </div>
+            <% } %>
             <p class="bio"><%= artist.bio %></p>
         </section>
 
@@ -23,10 +33,10 @@
                     <% if (songs.length === 0) { %>
                         <p class="placeholder-text">This artist hasn't released any singles or EPs.</p>
                     <% } else songs.forEach(song => { %>
-                        <div class="song-card">
+                        <a class="song-card" href="/songs/<%= song._id %>">
                             <img src="<%= song.coverImage || '/default_pfp.svg' %>" alt="">
                             <h3><%= song.title %></h3>
-                        </div>
+                        </a>
                     <% }) %>
                 </div>
             </div>

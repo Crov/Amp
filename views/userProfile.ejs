@@ -13,13 +13,20 @@
             <img class="profile-picture" src="<%= user.profilePicture || '/default_pfp.svg' %>" alt="">
             <h2><%= user.username %></h2>
             <h4 class="user-role"><%= user.role %></h4>
-            <% if (locals.currentUser?.role === 'admin' && user.role === 'user') { %>
-                <form action="/users/<%= user._id %>/assign-artist" method="POST">
-                    <button type="submit">Assign as artist</button>
-                </form>
+            <% if (locals.currentUser?.role === 'admin' && user.role !== 'admin') { %>
+                <div class="admin-controls">
+                    <form action="/users/<%= user._id %>/role" method="POST">
+                        <input type="hidden" name="role" value="<%= user.role === 'user' ? 'artist' : 'user' %>">
+                        <button class="action-btn" type="submit"><%= user.role === 'user' ? 'Assign as artist' : 'Remove artist access' %></button>
+                    </form>
+                    <form action="/users/<%= user._id %>/delete" method="POST"
+                          onsubmit="return confirm('Delete this user and their playlists? This cannot be undone.')">
+                        <button class="action-btn danger" type="submit">Delete user</button>
+                    </form>
+                </div>
             <% } %>
-            <% if (locals.assigned) { %>
-                <p>Artist access assigned.</p>
+            <% if (locals.updated) { %>
+                <p>Role updated.</p>
             <% } %>
         </section>
 
@@ -44,7 +51,7 @@
                     <% if (songs.length === 0) { %>
                         <p class="placeholder-text">This user hasn't liked any songs.</p>
                     <% } else songs.forEach(song => { %>
-                        <a class="card" href="<%= song.artist ? '/artists/' + song.artist._id : '#' %>">
+                        <a class="card" href="/songs/<%= song._id %>">
                             <img src="<%= song.coverImage || '/default_pfp.svg' %>" alt="">
                             <div>
                                 <h3><%= song.title %></h3>
@@ -76,7 +83,7 @@
                 <% if (recent.length === 0) { %>
                     <p class="placeholder-text">This user hasn't played any songs recently.</p>
                 <% } else recent.forEach(({ song }) => { %>
-                    <a class="recent-song-card" href="<%= song.artist ? '/artists/' + song.artist._id : '#' %>">
+                    <a class="recent-song-card" href="/songs/<%= song._id %>">
                         <img src="<%= song.coverImage || '/default_pfp.svg' %>" alt="">
                         <h3><%= song.title %></h3>
                         <h4><%= song.artist?.username || 'Unknown artist' %></h4>

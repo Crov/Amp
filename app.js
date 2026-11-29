@@ -32,6 +32,9 @@ app.use(express.static('./public'));
 app.set('view engine', 'ejs');
 app.set('views', './views');
 
+app.locals.formatDuration = (seconds) =>
+    `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
 app.use(auth.populateUser);
 app.use(library.populateLibrary);
 
@@ -46,6 +49,8 @@ app.get('/home', auth.authenticateToken, homeController.getHome);
 app.use('/', require('./routes/auth.route'));
 app.use('/users', require('./routes/user.route'));
 app.use('/artists', require('./routes/artist.route'));
+app.use('/songs', require('./routes/song.route'));
+app.use('/playlists', require('./routes/playlist.route'));
 
 app.use(errorMiddleware.notFound);
 app.use(errorMiddleware.server);

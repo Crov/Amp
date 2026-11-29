@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: song.title + ' - Song', stylesheets: ['/css/song.css'] }) %>
+</head>
+<body>
+    <%- include('partials/nav') %>
+    <main class="app-layout">
+        <%- include('partials/side-library') %>
+
+        <section class="page-content">
+            <section class="song-header">
+                <img class="song-cover" src="<%= song.coverImage || '/default_pfp.svg' %>" alt="">
+
+                <div class="song-details">
+                    <h4>Song</h4>
+                    <h2 class="song-title"><%= song.title %></h2>
+                    <p class="song-meta">
+                        <% if (song.artist) { %>
+                            <a href="/artists/<%= song.artist._id %>"><%= song.artist.username %></a>
+                        <% } else { %>
+                            Unknown artist
+                        <% } %>
+                        <% if (song.album) { %>
+                            · <%= song.album.title %>
+                        <% } %>
+                        · <%= formatDuration(song.duration) %>
+                    </p>
+                    <p class="song-meta"><%= song.playCount %> plays · <%= song.likeCount %> likes</p>
+
+                    <% if (locals.currentUser) { %>
+                        <div class="song-actions">
+                            <form action="/songs/<%= song._id %>/like" method="POST">
+                                <button class="action-btn <%= liked ? 'active' : '' %>" type="submit"><%= liked ? 'Liked' : 'Like' %></button>
+                            </form>
+
+                            <% if (libraryPlaylists.length > 0) { %>
+                                <form class="playlist-picker" action="/songs/<%= song._id %>/playlist" method="POST">
+                                    <select name="playlistId" required>
+                                        <% libraryPlaylists.forEach(playlist => { %>
+                                            <option value="<%= playlist._id %>"><%= playlist.name %></option>
+                                        <% }) %>
+                                    </select>
+                                    <button class="action-btn" type="submit">Add to playlist</button>
+                                </form>
+                            <% } else { %>
+                                <p class="placeholder-text">You don't have any playlists yet.</p>
+                            <% } %>
+                        </div>
+                        <% if (locals.notice) { %>
+                            <p class="song-notice"><%= notice %></p>
+                        <% } %>
+                    <% } else { %>
+                        <p class="song-meta"><a href="/login">Log in</a> to like this song or add it to a playlist.</p>
+                    <% } %>
+                </div>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

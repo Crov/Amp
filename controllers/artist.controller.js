@@ -15,6 +15,7 @@ const removeUploadedFile = (req) => {
     }
 };
 
+// Deletes a previously stored picture, but only if it lives in the artist uploads folder
 const removeStoredPicture = (publicPath) => {
     if (publicPath && publicPath.startsWith(UPLOAD_PREFIX)) {
         fs.unlink(path.join(__dirname, '..', 'public', publicPath), () => {});
@@ -23,6 +24,7 @@ const removeStoredPicture = (publicPath) => {
 
 const validName = (username) => username && username.length >= 3 && username.length <= 26;
 
+// Loads an artist the current user is allowed to manage, or calls next() with an error and returns null
 const loadManageableArtist = async (req, next) => {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
         next(httpError(404, 'Artist not found'));
@@ -89,11 +91,41 @@ exports.getArtistProfile = async (req, res, next) => {
             return next(httpError(404, 'Artist not found'));
         }
 
+        const me = res.locals.currentUser;
+        const following = me
+            ? !!(await User.exists({ _id: me._id, followedArtists: artist._id }))
+            : false;
+        const canManage = !!me && (me.role === 'admin' || artist.owner.equals(me._id));
+
         res.render('artistProfile', {
             artist,
             songs: artist.songs || [],
-            albums: artist.albums || []
+            albums: artist.albums || [],
+            following,
+            canManage
         });
+    } catch (error) {
+        next(error);
+    }
+};
+
+exports.toggleFollow = async (req, res, next) => {
+    try {
+        const artistId = req.params.id;
+
+        if (!mongoose.Types.ObjectId.isValid(artistId) || !(await Artist.exists({ _id: artistId }))) {
+            return next(httpError(404, 'Artist not found'));
+        }
+
+        const following = await User.exists({ _id: req.user.id, followedArtists: artistId });
+        await User.updateOne(
+            { _id: req.user.id },
+            following
+                ? { $pull: { followedArtists: artistId } }
+                : { $addToSet: { followedArtists: artistId } }
+        );
+
+        res.redirect(`/artists/${artistId}`);
     } catch (error) {
         next(error);
     }

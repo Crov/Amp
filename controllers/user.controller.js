@@ -37,7 +37,9 @@ exports.getUserProfile = async (req, res, next) => {
             return next(httpError(404, 'User not found'));
         }
 
-        const playlists = await getUserPlaylists(userId);
+        const isOwner = !!res.locals.currentUser && res.locals.currentUser._id.equals(user._id);
+        const playlists = (await getUserPlaylists(userId))
+            .filter(playlist => playlist.isPublic || isOwner);
         const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
         const recentlyPlayed = user.recentlyPlayed.filter(
             entry => entry.playedAt >= thirtyDaysAgo && entry.song
@@ -49,29 +51,63 @@ exports.getUserProfile = async (req, res, next) => {
             songs: user.likedSongs,
             artists: user.followedArtists,
             recentlyPlayed,
-            assigned: req.query.assigned === '1'
+            updated: req.query.updated === '1'
         });
     } catch (error) {
         next(error);
     }
 }
 
-exports.assignArtist = async (req, res, next) => {
+exports.updateRole = async (req, res, next) => {
+    try {
+        const { role } = req.body;
+
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return next(httpError(404, 'User not found'));
+        }
+        if (!['user', 'artist'].includes(role)) {
+            return next(httpError(400, 'Invalid role'));
+        }
+
+        const user = await User.findOneAndUpdate(
+            { _id: req.params.id, role: { $in: ['user', 'artist'] } },
+            { $set: { role } },
+            { returnDocument: 'after', runValidators: true }
+        );
+        if (!user) {
+            return next(httpError(409, 'This user\'s role cannot be changed'));
+        }
+
+        res.redirect(`/users/${user._id}?updated=1`);
+    } catch (error) {
+        next(error);
+    }
+};
+
+exports.deleteUser = async (req, res, next) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
             return next(httpError(404, 'User not found'));
         }
 
-        const user = await User.findOneAndUpdate(
-            { _id: req.params.id, role: 'user' },
-            { $set: { role: 'artist' } },
-            { new: true, runValidators: true }
-        );
+        const user = await User.findById(req.params.id);
         if (!user) {
-            return next(httpError(409, 'Only regular users can be assigned as artists'));
+            return next(httpError(404, 'User not found'));
+        }
+        if (user.role === 'admin') {
+            return next(httpError(403, 'Admins cannot be deleted'));
+        }
+        if (await Artist.exists({ owner: user._id })) {
+            return next(httpError(409, 'Delete this user\'s artists first'));
         }
 
-        res.redirect(`/users/${user._id}?assigned=1`);
+        await Promise.all([
+            Playlist.deleteMany({ owner: user._id }),
+            Song.updateMany({ _id: { $in: user.likedSongs } }, { $inc: { likeCount: -1 } })
+        ]);
+        await user.deleteOne();
+
+        res.redirect('/home');
     } catch (error) {
         next(error);
     }
