@@ -16,12 +16,15 @@
             <form class="auth-form" action="/login" method="POST">
                 <label class="field">
                     <span>Email address</span>
-                    <input type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+                    <input type="email" name="email" placeholder="you@example.com" autocomplete="email" value="<%= locals.email || '' %>" required>
                 </label>
                 <label class="field">
                     <span>Password</span>
                     <input type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
                 </label>
+                <% if (locals.error) { %>
+                    <p class="form-error" role="alert"><%= error %></p>
+                <% } %>
                 <button class="submit" type="submit">Sign in</button>
             </form>
 

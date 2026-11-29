@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/auth.controller');
-const { httpError } = require('../middleware/error');
 const { body, validationResult } = require('express-validator');
 
 const validateRegistration = [
@@ -33,26 +32,27 @@ const validateLogin = [
         .withMessage('Password is required')
 ];
 
-const validationResults = (req, res, next) => {
+const validationResults = (view) => (req, res, next) => {
     const result = validationResult(req);
     if (!result.isEmpty()) {
-        return next(httpError(
-            400,
-            result.array().map(item => item.msg).join('; ')
-        ));
+        return res.status(400).render(view, {
+            error: result.array().map(item => item.msg).join('; '),
+            username: req.body.username,
+            email: req.body.email
+        });
     }
     next();
-}
+};
 
 router.get('/login', (req, res) => {
     res.render('login');
 });
-router.post('/login', validateLogin, validationResults, authController.login);
+router.post('/login', validateLogin, validationResults('login'), authController.login);
 
 router.get('/register', (req, res) => {
     res.render('register');
 });
-router.post('/register', validateRegistration, validationResults, authController.register);
+router.post('/register', validateRegistration, validationResults('register'), authController.register);
 
 router.post('/logout', authController.logout);
 

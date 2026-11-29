@@ -110,7 +110,6 @@ h1 {
 .form-error {
     color: rgb(239, 68, 80);
     font-size: 13px;
-    text-align: center;
 }
 
 .auth-form {

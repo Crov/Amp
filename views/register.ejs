@@ -16,16 +16,19 @@
             <form class="auth-form" action="/register" method="POST">
                 <label class="field">
                     <span>Username</span>
-                    <input type="text" name="username" placeholder="Enter a username" autocomplete="username" required>
+                    <input type="text" name="username" placeholder="Enter a username" autocomplete="username" value="<%= locals.username || '' %>" required>
                 </label>
                 <label class="field">
                     <span>Email address</span>
-                    <input type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+                    <input type="email" name="email" placeholder="you@example.com" autocomplete="email" value="<%= locals.email || '' %>" required>
                 </label>
                 <label class="field">
                     <span>Password</span>
                     <input type="password" name="password" placeholder="Create a password" autocomplete="new-password" minlength="12" required>
                 </label>
+                <% if (locals.error) { %>
+                    <p class="form-error" role="alert"><%= error %></p>
+                <% } %>
                 <button class="submit" type="submit">Create account</button>
             </form>
 

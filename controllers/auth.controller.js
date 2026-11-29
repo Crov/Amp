@@ -1,7 +1,6 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const User = require('../models/user.model');
-const { httpError } = require('../middleware/error');
 
 const setAuthCookie = (res, token) => {
     res.cookie('amp_token', token, {
@@ -21,9 +20,11 @@ const signAuthToken = (user) => {
 };
 
 
-exports.register = async (req, res, next) => {
+exports.register = async (req, res) => {
+    const { username, email, password } = req.body;
+    const renderError = (status, message) => res.status(status).render('register', { error: message, username, email });
+
     try {
-        const { username, email, password } = req.body;
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = new User({
@@ -38,30 +39,37 @@ exports.register = async (req, res, next) => {
         res.redirect('/home');
     } catch (error) {
         if (error.code === 11000) {
-            return next(httpError(409, 'Username or email already exists'));
+            return renderError(409, 'Username or email already exists');
         }
-        next(error);
+        if (error.name === 'ValidationError') {
+            return renderError(400, Object.values(error.errors)[0].message);
+        }
+        console.error(error);
+        renderError(500, 'Something went wrong. Please try again');
     }
 }
 
-exports.login = async (req, res, next) => {
+exports.login = async (req, res) => {
+    const { email, password } = req.body;
+    const renderError = (status, message) => res.status(status).render('login', { error: message, email });
+
     try {
-        const { email, password } = req.body;
         const user = await User.findOne({ email }).select('+password');
         if (!user) {
-            return next(httpError(401, 'Invalid email or password'));
+            return renderError(401, 'Invalid email or password');
         }
 
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
-            return next(httpError(401, 'Invalid email or password'));
+            return renderError(401, 'Invalid email or password');
         }
-        
+
         const token = signAuthToken(user);
         setAuthCookie(res, token);
         res.redirect('/home');
     } catch (error) {
-        next(error);
+        console.error(error);
+        renderError(500, 'Something went wrong. Please try again');
     }
 };
 
