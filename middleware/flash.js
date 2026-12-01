@@ -1,4 +1,3 @@
-// One-line confirmation messages shown after a redirect: /page?notice=<key>
 const NOTICES = {
     'artist-created': 'Artist created.',
     'artist-updated': 'Artist updated.',
@@ -23,17 +22,13 @@ const NOTICES = {
     'user-deleted': 'User deleted.'
 };
 
-// Middleware: exposes the message for ?notice=<key> to the views as `flash`
 exports.show = (req, res, next) => {
     res.locals.flash = Object.hasOwn(NOTICES, req.query.notice) ? NOTICES[req.query.notice] : null;
     next();
 };
 
-// Adds ?notice=<key> (or &notice=) to a path
 exports.withNotice = (path, key) => `${path}${path.includes('?') ? '&' : '?'}notice=${key}`;
 
-// Where to go after a delete. Admin pages can send a returnTo value, but only a
-// few internal paths are accepted, so it can't be used as an open redirect.
 const ALLOWED = /^\/(admin|artists\/portal|artists\/[0-9a-f]{24}\/portal)(\/[A-Za-z]*)?$/;
 
 exports.safeReturn = (req, fallback) => {
