@@ -1,0 +1,12 @@
+<% if (pagination.pages > 1) { %>
+    <% const pageLink = (page) => `${basePath}?${q ? `q=${encodeURIComponent(q)}&` : ''}page=${page}`; %>
+    <div class="pagination" role="navigation" aria-label="Pagination">
+        <% if (pagination.page > 1) { %>
+            <a class="action-btn small" href="<%= pageLink(pagination.page - 1) %>">Previous</a>
+        <% } %>
+        <span class="pagination-status">Page <%= pagination.page %> of <%= pagination.pages %> · <%= pagination.total %> results</span>
+        <% if (pagination.page < pagination.pages) { %>
+            <a class="action-btn small" href="<%= pageLink(pagination.page + 1) %>">Next</a>
+        <% } %>
+    </div>
+<% } %>

@@ -1,0 +1,7 @@
+<form class="search-form" action="<%= basePath %>" method="GET" role="search">
+    <input type="search" name="q" value="<%= q %>" placeholder="Search..." maxlength="100">
+    <button class="action-btn" type="submit">Search</button>
+    <% if (q) { %>
+        <a class="action-btn" href="<%= basePath %>">Clear</a>
+    <% } %>
+</form>

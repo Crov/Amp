@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', {
+        title: (song ? 'Edit song' : 'Add song') + ' - Amp',
+        stylesheets: ['/css/forms.css'],
+        scripts: ['/js/song-form.js']
+    }) %>
+</head>
+<body>
+    <%- include('partials/nav') %>
+    <% const action = song ? `/songs/${song._id}/edit` : `/artists/${artist._id}/songs`; %>
+    <main class="form-page">
+        <section class="form-card">
+            <h1><%= song ? 'Edit song' : 'Add a song' %></h1>
+            <p class="hint">By <%= artist.username %></p>
+
+            <% if (locals.error) { %>
+                <p class="form-error" role="alert"><%= error %></p>
+            <% } %>
+
+            <form class="form" action="<%= action %>" method="POST" enctype="multipart/form-data">
+                <label class="form-field">
+                    <span>Title</span>
+                    <input type="text" name="title" maxlength="100" value="<%= values.title || '' %>" required>
+                </label>
+                <label class="form-field">
+                    <span>Audio file</span>
+                    <% if (song && song.audioFile) { %>
+                        <audio controls preload="none" src="<%= song.audioFile %>"></audio>
+                    <% } %>
+                    <input type="file" name="audioFile" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/flac">
+                    <small><%= song ? 'Leave empty to keep the current audio. ' : '' %>MP3, WAV, OGG, M4A, AAC or FLAC, up to 25 MB</small>
+                </label>
+                <label class="form-field">
+                    <span>Duration (seconds)</span>
+                    <input type="number" name="duration" min="1" max="86400" step="1" value="<%= values.duration || '' %>" required>
+                </label>
+                <label class="form-field">
+                    <span>Album (optional)</span>
+                    <select name="album">
+                        <option value="">No album (single)</option>
+                        <% albums.forEach(album => { %>
+                            <option value="<%= album._id %>" <%= String(values.album) === String(album._id) ? 'selected' : '' %>><%= album.title %></option>
+                        <% }) %>
+                    </select>
+                    <% if (albums.length === 0) { %>
+                        <small>This artist has no albums yet.</small>
+                    <% } %>
+                </label>
+                <label class="form-field">
+                    <span>Cover picture</span>
+                    <% if (song && song.coverImage) { %>
+                        <img class="form-preview" src="<%= song.coverImage %>" alt="Current cover">
+                    <% } %>
+                    <input type="file" name="coverImage" accept="image/jpeg,image/png,image/webp">
+                    <small><%= song ? 'Leave empty to keep the current cover. ' : '' %>JPG, PNG or WebP, up to 5 MB</small>
+                </label>
+                <button class="form-submit" type="submit"><%= song ? 'Save changes' : 'Add song' %></button>
+            </form>
+
+            <a class="form-link" href="<%= song ? `/songs/${song._id}` : `/artists/${artist._id}/portal` %>">Cancel</a>
+        </section>
+    </main>
+</body>
+</html>

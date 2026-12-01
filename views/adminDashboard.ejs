@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'Admin - ' + label + ' - Amp', stylesheets: ['/css/browse.css', '/css/dashboard.css'] }) %>
+</head>
+<body>
+    <%- include('partials/nav') %>
+    <% const basePath = `/admin/${entity}`; %>
+    <main class="app-layout">
+        <%- include('partials/side-library') %>
+        <section class="page-content">
+            <section class="content-section">
+                <%- include('partials/flash') %>
+                <h2 class="section-title">Admin dashboard</h2>
+                <div class="tabs">
+                    <% tabs.forEach(tab => { %>
+                        <a class="tab <%= tab.key === entity ? 'active' : '' %>" href="/admin/<%= tab.key %>">
+                            <%= tab.label %>
+                        </a>
+                    <% }) %>
+                </div>
+            </section>
+
+            <section class="content-section">
+                <div class="stats-grid">
+                    <% stats.forEach(stat => { %>
+                        <div class="stat-card">
+                            <span class="stat-label"><%= stat.label %></span>
+                            <strong class="stat-value"><%= typeof stat.value === 'number' ? stat.value.toLocaleString('en-US') : stat.value %></strong>
+                            <% if (stat.hint) { %><span class="stat-hint"><%= stat.hint %></span><% } %>
+                        </div>
+                    <% }) %>
+                </div>
+            </section>
+
+            <section class="content-section">
+                <div class="page-header">
+                    <h2 class="section-title"><%= label %></h2>
+                    <%- include('partials/searchbar', { basePath, q }) %>
+                </div>
+
+                <% if (rows.length === 0) { %>
+                    <p class="placeholder-text"><%= q ? `Nothing matches "${q}".` : `No ${label.toLowerCase()} yet.` %></p>
+                <% } else { %>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <% if (entity === 'users') { %>
+                                <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Joined</th><th></th></tr></thead>
+                                <tbody>
+                                    <% rows.forEach(user => { %>
+                                        <tr>
+                                            <td>
+                                                <div class="cell-main">
+                                                    <img class="table-thumb" src="<%= user.profilePicture || '/default_pfp.svg' %>" alt="">
+                                                    <a href="/users/<%= user._id %>"><%= user.username %></a>
+                                                </div>
+                                            </td>
+                                            <td class="muted"><%= user.email %></td>
+                                            <td><span class="badge <%= user.role %>"><%= user.role %></span></td>
+                                            <td class="muted"><%= formatDate(user.createdAt) %></td>
+                                            <td>
+                                                <div class="table-actions">
+                                                    <a class="action-btn small" href="/users/<%= user._id %>">View</a>
+                                                    <a class="action-btn small" href="/users/<%= user._id %>/edit">Edit</a>
+                                                    <% if (user.role !== 'admin') { %>
+                                                        <%- include('partials/deleteForm', {
+                                                            action: `/users/${user._id}/delete`,
+                                                            message: `Delete ${user.username}, their playlists and their artist (with all its songs and albums)?`,
+                                                            returnTo: basePath,
+                                                            small: true
+                                                        }) %>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            <% } else if (entity === 'artists') { %>
+                                <thead><tr><th>Artist</th><th>Owner</th><th>Created</th><th></th></tr></thead>
+                                <tbody>
+                                    <% rows.forEach(artist => { %>
+                                        <tr>
+                                            <td>
+                                                <div class="cell-main">
+                                                    <img class="table-thumb" src="<%= artist.profilePicture || '/default_pfp.svg' %>" alt="">
+                                                    <a href="/artists/<%= artist._id %>"><%= artist.username %></a>
+                                                </div>
+                                            </td>
+                                            <td class="muted">
+                                                <% if (artist.owner) { %><a href="/users/<%= artist.owner._id %>"><%= artist.owner.username %></a><% } else { %>Unknown<% } %>
+                                            </td>
+                                            <td class="muted"><%= formatDate(artist.createdAt) %></td>
+                                            <td>
+                                                <div class="table-actions">
+                                                    <a class="action-btn small" href="/artists/<%= artist._id %>/portal">Portal</a>
+                                                    <a class="action-btn small" href="/artists/<%= artist._id %>/manage">Edit</a>
+                                                    <%- include('partials/deleteForm', {
+                                                        action: `/artists/${artist._id}/delete`,
+                                                        message: `Delete ${artist.username} and all of their songs and albums?`,
+                                                        returnTo: basePath,
+                                                        small: true
+                                                    }) %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            <% } else if (entity === 'songs') { %>
+                                <thead><tr><th>Song</th><th>Artist</th><th>Album</th><th>Plays</th><th>Likes</th><th></th></tr></thead>
+                                <tbody>
+                                    <% rows.forEach(song => { %>
+                                        <tr>
+                                            <td>
+                                                <div class="cell-main">
+                                                    <img class="table-thumb" src="<%= song.coverImage || '/default_pfp.svg' %>" alt="">
+                                                    <a href="/songs/<%= song._id %>"><%= song.title %></a>
+                                                </div>
+                                            </td>
+                                            <td class="muted"><% if (song.artist) { %><a href="/artists/<%= song.artist._id %>"><%= song.artist.username %></a><% } else { %>Unknown<% } %></td>
+                                            <td class="muted"><%= song.album ? song.album.title : 'Single' %></td>
+                                            <td class="muted"><%= song.playCount %></td>
+                                            <td class="muted"><%= song.likeCount %></td>
+                                            <td>
+                                                <div class="table-actions">
+                                                    <a class="action-btn small" href="/songs/<%= song._id %>/edit">Edit</a>
+                                                    <%- include('partials/deleteForm', {
+                                                        action: `/songs/${song._id}/delete`,
+                                                        message: `Delete "${song.title}"? It will also be removed from playlists, likes and recently played.`,
+                                                        returnTo: basePath,
+                                                        small: true
+                                                    }) %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            <% } else if (entity === 'albums') { %>
+                                <thead><tr><th>Album</th><th>Artist</th><th>Year</th><th></th></tr></thead>
+                                <tbody>
+                                    <% rows.forEach(album => { %>
+                                        <tr>
+                                            <td>
+                                                <div class="cell-main">
+                                                    <img class="table-thumb" src="<%= album.coverImage || '/default_pfp.svg' %>" alt="">
+                                                    <a href="/albums/<%= album._id %>"><%= album.title %></a>
+                                                </div>
+                                            </td>
+                                            <td class="muted"><% if (album.artist) { %><a href="/artists/<%= album.artist._id %>"><%= album.artist.username %></a><% } else { %>Unknown<% } %></td>
+                                            <td class="muted"><%= album.releaseYear %></td>
+                                            <td>
+                                                <div class="table-actions">
+                                                    <a class="action-btn small" href="/albums/<%= album._id %>/tracklist">Tracklist</a>
+                                                    <a class="action-btn small" href="/albums/<%= album._id %>/edit">Edit</a>
+                                                    <%- include('partials/deleteForm', {
+                                                        action: `/albums/${album._id}/delete`,
+                                                        message: `Delete the album "${album.title}"? Its songs are kept as singles.`,
+                                                        returnTo: basePath,
+                                                        small: true
+                                                    }) %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            <% } else if (entity === 'playlists') { %>
+                                <thead><tr><th>Playlist</th><th>Owner</th><th>Visibility</th><th>Songs</th><th></th></tr></thead>
+                                <tbody>
+                                    <% rows.forEach(playlist => { %>
+                                        <tr>
+                                            <td>
+                                                <div class="cell-main">
+                                                    <img class="table-thumb" src="<%= playlist.playlistImage || '/default_pfp.svg' %>" alt="">
+                                                    <a href="/playlists/<%= playlist._id %>"><%= playlist.name %></a>
+                                                </div>
+                                            </td>
+                                            <td class="muted"><% if (playlist.owner) { %><a href="/users/<%= playlist.owner._id %>"><%= playlist.owner.username %></a><% } else { %>Unknown<% } %></td>
+                                            <td class="muted"><%= playlist.isPublic ? 'Public' : 'Private' %></td>
+                                            <td class="muted"><%= playlist.songs.length %></td>
+                                            <td>
+                                                <div class="table-actions">
+                                                    <a class="action-btn small" href="/playlists/<%= playlist._id %>/songs">Songs</a>
+                                                    <a class="action-btn small" href="/playlists/<%= playlist._id %>/edit">Edit</a>
+                                                    <%- include('partials/deleteForm', {
+                                                        action: `/playlists/${playlist._id}/delete`,
+                                                        message: `Delete the playlist "${playlist.name}"?`,
+                                                        returnTo: basePath,
+                                                        small: true
+                                                    }) %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            <% } %>
+                        </table>
+                    </div>
+                    <%- include('partials/pagination', { pagination, basePath, q }) %>
+                <% } %>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

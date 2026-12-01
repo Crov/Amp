@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: artist.username + ' - Profile', stylesheets: ['/css/artistProfile.css'] }) %>
+    <%- include('partials/head', { title: artist.username + ' - Profile', stylesheets: ['/css/artistProfile.css', '/css/browse.css'] }) %>
 </head>
 <body>
     <%- include('partials/nav') %>
@@ -19,24 +19,25 @@
                         <button class="action-btn <%= following ? 'active' : '' %>" type="submit"><%= following ? 'Following' : 'Follow' %></button>
                     </form>
                     <% if (canManage) { %>
-                        <a class="action-btn" href="/artists/<%= artist._id %>/manage">Manage artist</a>
+                        <a class="action-btn" href="/artists/<%= artist._id %>/portal"><%= isOwner ? 'Artist portal' : 'Manage artist' %></a>
                     <% } %>
                 </div>
             <% } %>
+            <%- include('partials/flash') %>
             <p class="bio"><%= artist.bio %></p>
         </section>
 
         <section class="artist-content">
             <div>
-                <h2 class="section-title">Singles and EPs</h2>
+                <h2 class="section-title">Songs</h2>
                 <div class="song-cards">
                     <% if (songs.length === 0) { %>
-                        <p class="placeholder-text">This artist hasn't released any singles or EPs.</p>
+                        <p class="placeholder-text">This artist hasn't released any songs.</p>
                     <% } else songs.forEach(song => { %>
-                        <a class="song-card" href="/songs/<%= song._id %>">
-                            <img src="<%= song.coverImage || '/default_pfp.svg' %>" alt="">
-                            <h3><%= song.title %></h3>
-                        </a>
+                        <div class="song-card">
+                            <%- include('partials/songCover', { song, small: true, artistName: artist.username }) %>
+                            <a href="/songs/<%= song._id %>"><h3><%= song.title %></h3></a>
+                        </div>
                     <% }) %>
                 </div>
             </div>
@@ -46,10 +47,10 @@
                     <% if (albums.length === 0) { %>
                         <p class="placeholder-text">This artist hasn't released any albums.</p>
                     <% } else albums.forEach(album => { %>
-                        <div class="album-card">
+                        <a class="album-card" href="/albums/<%= album._id %>">
                             <img src="<%= album.coverImage || '/default_pfp.svg' %>" alt="">
                             <h3><%= album.title %></h3>
-                        </div>
+                        </a>
                     <% }) %>
                 </div>
             </div>

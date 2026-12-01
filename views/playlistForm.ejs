@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: (playlist ? 'Edit playlist' : 'New playlist') + ' - Amp', stylesheets: ['/css/forms.css'] }) %>
+</head>
+<body>
+    <%- include('partials/nav') %>
+    <% const action = playlist ? `/playlists/${playlist._id}/edit` : '/playlists'; %>
+    <main class="form-page">
+        <section class="form-card">
+            <h1><%= playlist ? 'Edit playlist' : 'New playlist' %></h1>
+
+            <% if (locals.error) { %>
+                <p class="form-error" role="alert"><%= error %></p>
+            <% } %>
+
+            <form class="form" action="<%= action %>" method="POST" enctype="multipart/form-data">
+                <label class="form-field">
+                    <span>Name</span>
+                    <input type="text" name="name" maxlength="50" value="<%= values.name || '' %>" required>
+                </label>
+                <label class="form-field">
+                    <span>Description</span>
+                    <textarea name="description" maxlength="200"><%= values.description || '' %></textarea>
+                </label>
+                <label class="form-field">
+                    <span>Visibility</span>
+                    <select name="visibility">
+                        <option value="public" <%= values.visibility !== 'private' ? 'selected' : '' %>>Public: anyone can see it</option>
+                        <option value="private" <%= values.visibility === 'private' ? 'selected' : '' %>>Private: only you</option>
+                    </select>
+                </label>
+                <label class="form-field">
+                    <span>Cover picture</span>
+                    <% if (playlist && playlist.playlistImage) { %>
+                        <img class="form-preview" src="<%= playlist.playlistImage %>" alt="Current cover">
+                    <% } %>
+                    <input type="file" name="playlistImage" accept="image/jpeg,image/png,image/webp">
+                    <small><%= playlist ? 'Leave empty to keep the current cover. ' : '' %>JPG, PNG or WebP, up to 5 MB</small>
+                </label>
+                <button class="form-submit" type="submit"><%= playlist ? 'Save changes' : 'Create playlist' %></button>
+            </form>
+
+            <a class="form-link" href="<%= playlist ? `/playlists/${playlist._id}` : '/home' %>">Cancel</a>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<form class="inline-form" action="<%= action %>" method="POST" data-confirm="<%= message %>">
+    <% if (locals.returnTo) { %>
+        <input type="hidden" name="returnTo" value="<%= returnTo %>">
+    <% } %>
+    <button class="action-btn danger <%= locals.small ? 'small' : '' %>" type="submit">Delete</button>
+</form>

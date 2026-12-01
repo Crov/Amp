@@ -5,6 +5,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&display=swap" rel="stylesheet">
-<% ['/css/base.css', '/css/nav.css', '/css/components.css', ...(locals.stylesheets || [])].forEach(href => { %>
+<% ['/css/base.css', '/css/nav.css', '/css/components.css', '/css/player.css', ...(locals.stylesheets || [])].forEach(href => { %>
 <link rel="stylesheet" href="<%= href %>">
+<% }) %>
+<% ['/js/confirm.js', '/js/now-playing.js', ...(locals.scripts || [])].forEach(src => { %>
+<script src="<%= src %>" defer></script>
 <% }) %>

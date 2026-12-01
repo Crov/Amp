@@ -1,28 +1,135 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: 'Artist Portal - Amp' }) %>
+    <%- include('partials/head', { title: 'Artist Portal - Amp', stylesheets: ['/css/browse.css', '/css/dashboard.css'] }) %>
 </head>
 <body>
     <%- include('partials/nav') %>
     <main class="app-layout">
         <%- include('partials/side-library') %>
         <section class="page-content">
-            <section class="content-section">
-                <h2 class="section-title">Your artists</h2>
-                <div class="card-grid">
-                    <% artists.forEach(artist => { %>
-                        <a class="card" href="/artists/<%= artist._id %>/manage">
-                            <img src="<%= artist.profilePicture || '/default_pfp.svg' %>" alt="">
-                            <h3><%= artist.username %></h3>
-                        </a>
-                    <% }) %>
-                    <a class="card" href="/artists/new">
-                        <span class="card-add">+</span>
-                        <h3>Create artist</h3>
-                    </a>
-                </div>
-            </section>
+            <%- include('partials/flash') %>
+
+            <% if (!artist) { %>
+                <section class="content-section">
+                    <h2 class="section-title">Artist portal</h2>
+                    <p class="placeholder-text">Your account doesn't manage an artist yet.</p>
+                    <div class="toolbar">
+                        <a class="action-btn" href="/artists/new">Create your artist</a>
+                        <% if (currentUser.role === 'admin') { %>
+                            <a class="action-btn" href="/admin">Admin dashboard</a>
+                        <% } %>
+                    </div>
+                </section>
+            <% } else { %>
+                <% const portal = `/artists/${artist._id}/portal`; %>
+                <section class="content-section">
+                    <div class="dashboard-header">
+                        <img src="<%= artist.profilePicture || '/default_pfp.svg' %>" alt="">
+                        <div>
+                            <h2><%= artist.username %></h2>
+                            <p><%= songs.length %> <%= songs.length === 1 ? 'song' : 'songs' %> · <%= albums.length %> <%= albums.length === 1 ? 'album' : 'albums' %></p>
+                            <div class="toolbar">
+                                <a class="action-btn small" href="/artists/<%= artist._id %>">View profile</a>
+                                <a class="action-btn small" href="/artists/<%= artist._id %>/manage">Edit artist</a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <div class="section-head">
+                        <h2 class="section-title">Songs</h2>
+                        <a class="action-btn" href="/artists/<%= artist._id %>/songs/new">Add song</a>
+                    </div>
+                    <% if (songs.length === 0) { %>
+                        <p class="placeholder-text">No songs yet. Add your first one.</p>
+                    <% } else { %>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr><th>Song</th><th>Album</th><th>Length</th><th>Plays</th><th>Likes</th><th></th></tr>
+                                </thead>
+                                <tbody>
+                                    <% songs.forEach(song => { %>
+                                        <tr>
+                                            <td>
+                                                <div class="cell-main">
+                                                    <img class="table-thumb" src="<%= song.coverImage || '/default_pfp.svg' %>" alt="">
+                                                    <a href="/songs/<%= song._id %>"><%= song.title %></a>
+                                                </div>
+                                            </td>
+                                            <td class="muted">
+                                                <% if (song.album) { %>
+                                                    <a href="/albums/<%= song.album._id %>"><%= song.album.title %></a>
+                                                <% } else { %>Single<% } %>
+                                            </td>
+                                            <td class="muted"><%= formatDuration(song.duration) %></td>
+                                            <td class="muted"><%= song.playCount %></td>
+                                            <td class="muted"><%= song.likeCount %></td>
+                                            <td>
+                                                <div class="table-actions">
+                                                    <a class="action-btn small" href="/songs/<%= song._id %>/edit">Edit</a>
+                                                    <%- include('partials/deleteForm', {
+                                                        action: `/songs/${song._id}/delete`,
+                                                        message: `Delete "${song.title}"? It will also be removed from playlists, likes and recently played.`,
+                                                        returnTo: portal,
+                                                        small: true
+                                                    }) %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } %>
+                </section>
+
+                <section class="content-section">
+                    <div class="section-head">
+                        <h2 class="section-title">Albums</h2>
+                        <a class="action-btn" href="/artists/<%= artist._id %>/albums/new">Create album</a>
+                    </div>
+                    <% if (albums.length === 0) { %>
+                        <p class="placeholder-text">No albums yet.</p>
+                    <% } else { %>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr><th>Album</th><th>Year</th><th>Tracks</th><th></th></tr>
+                                </thead>
+                                <tbody>
+                                    <% albums.forEach(album => { %>
+                                        <tr>
+                                            <td>
+                                                <div class="cell-main">
+                                                    <img class="table-thumb" src="<%= album.coverImage || '/default_pfp.svg' %>" alt="">
+                                                    <a href="/albums/<%= album._id %>"><%= album.title %></a>
+                                                </div>
+                                            </td>
+                                            <td class="muted"><%= album.releaseYear %></td>
+                                            <td class="muted"><%= trackCounts[album._id] || 0 %></td>
+                                            <td>
+                                                <div class="table-actions">
+                                                    <a class="action-btn small" href="/albums/<%= album._id %>/tracklist">Tracklist</a>
+                                                    <a class="action-btn small" href="/albums/<%= album._id %>/edit">Edit</a>
+                                                    <%- include('partials/deleteForm', {
+                                                        action: `/albums/${album._id}/delete`,
+                                                        message: `Delete the album "${album.title}"? Its songs are kept as singles.`,
+                                                        returnTo: portal,
+                                                        small: true
+                                                    }) %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } %>
+                </section>
+            <% } %>
         </section>
     </main>
 </body>

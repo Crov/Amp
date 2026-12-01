@@ -55,8 +55,17 @@
     text-decoration: none;
 }
 
-.recent-song-card:hover h3 {
+.recent-song-card a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.recent-song-card a:hover h3 {
     color: var(--primary);
+}
+
+.recent-song-card .cover {
+    grid-row: span 2;
 }
 
 .recent-song-card img {
@@ -65,4 +74,8 @@
     height: 48px;
     border-radius: 6px;
     object-fit: cover;
+}
+.user-info .flash {
+    margin: 0 24px;
+    text-align: center;
 }

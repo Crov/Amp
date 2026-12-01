@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'Tracklist - ' + album.title, stylesheets: ['/css/browse.css', '/css/dashboard.css', '/css/forms.css'] }) %>
+</head>
+<body>
+    <%- include('partials/nav') %>
+    <main class="app-layout">
+        <%- include('partials/side-library') %>
+        <section class="page-content">
+            <section class="content-section">
+                <div class="section-head">
+                    <div>
+                        <h2 class="section-title">Tracklist: <%= album.title %></h2>
+                        <p class="muted">Tick the songs by <%= artist.username %> that belong on this album. A song can only be on one album, so ticking one moves it here.</p>
+                    </div>
+                    <a class="action-btn" href="/albums/<%= album._id %>">Back to album</a>
+                </div>
+
+                <% if (songs.length === 0) { %>
+                    <p class="placeholder-text">This artist has no songs yet. Add a song first.</p>
+                <% } else { %>
+                    <form class="wide-form" action="/albums/<%= album._id %>/tracklist" method="POST">
+                        <div class="manage-list">
+                            <% songs.forEach(song => { %>
+                                <label class="manage-row track-row">
+                                    <input type="checkbox" name="songs" value="<%= song._id %>"
+                                           <%= song.album && String(song.album._id) === String(album._id) ? 'checked' : '' %>>
+                                    <img src="<%= song.coverImage || '/default_pfp.svg' %>" alt="">
+                                    <div class="manage-row-text">
+                                        <h3><%= song.title %></h3>
+                                        <h4>
+                                            <% if (song.album && String(song.album._id) !== String(album._id)) { %>
+                                                Currently on <%= song.album.title %>
+                                            <% } else if (!song.album) { %>
+                                                Single
+                                            <% } else { %>
+                                                On this album
+                                            <% } %>
+                                        </h4>
+                                    </div>
+                                    <span class="muted"><%= formatDuration(song.duration) %></span>
+                                </label>
+                            <% }) %>
+                        </div>
+                        <button class="form-submit" type="submit">Save tracklist</button>
+                    </form>
+                <% } %>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

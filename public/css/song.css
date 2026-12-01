@@ -73,3 +73,8 @@
     color: var(--primary);
     font-size: 13px;
 }
+.song-player {
+    width: min(420px, 100%);
+    margin-top: 6px;
+    color-scheme: dark;
+}

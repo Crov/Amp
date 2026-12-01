@@ -1,36 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: 'Manage ' + artist.username + ' - Amp', stylesheets: ['/css/auth.css'] }) %>
+    <%- include('partials/head', { title: 'Edit ' + artist.username + ' - Amp', stylesheets: ['/css/forms.css'] }) %>
 </head>
 <body>
     <%- include('partials/nav') %>
-    <main class="page">
-        <section class="auth-card">
-            <h1>Manage artist</h1>
+    <main class="form-page">
+        <section class="form-card">
+            <h1>Edit artist</h1>
 
-            <form class="auth-form" action="/artists/<%= artist._id %>/manage" method="POST" enctype="multipart/form-data">
-                <label class="field">
+            <% if (locals.error) { %>
+                <p class="form-error" role="alert"><%= error %></p>
+            <% } %>
+
+            <form class="form" action="/artists/<%= artist._id %>/manage" method="POST" enctype="multipart/form-data">
+                <label class="form-field">
                     <span>Artist name</span>
-                    <input type="text" name="username" value="<%= artist.username %>" minlength="3" maxlength="26" required>
+                    <input type="text" name="username" value="<%= values.username || '' %>" minlength="3" maxlength="26" required>
                 </label>
-                <label class="field">
+                <label class="form-field">
                     <span>Bio</span>
-                    <textarea name="bio"><%= artist.bio || '' %></textarea>
+                    <textarea name="bio" maxlength="1000"><%= values.bio || '' %></textarea>
                 </label>
-                <label class="field">
-                    <span>Profile picture (leave empty to keep current)</span>
+                <label class="form-field">
+                    <span>Profile picture</span>
+                    <% if (artist.profilePicture) { %>
+                        <img class="form-preview" src="<%= artist.profilePicture %>" alt="Current picture">
+                    <% } %>
                     <input type="file" name="profilePicture" accept="image/jpeg,image/png,image/webp">
+                    <small>Leave empty to keep the current picture</small>
                 </label>
-                <button class="submit" type="submit">Save changes</button>
+                <button class="form-submit" type="submit">Save changes</button>
             </form>
+
+            <hr class="form-divider">
 
             <form action="/artists/<%= artist._id %>/delete" method="POST"
-                  onsubmit="return confirm('Delete this artist and all of their songs and albums? This cannot be undone.')">
-                <button class="danger-btn" type="submit">Delete artist</button>
+                  data-confirm="Delete this artist and all of their songs and albums? This cannot be undone.">
+                <button class="form-danger" type="submit">Delete artist</button>
             </form>
 
-            <a id="auth-alt" href="/artists/<%= artist._id %>">Back to profile</a>
+            <a class="form-link" href="/artists/<%= artist._id %>/portal">Back to portal</a>
         </section>
     </main>
 </body>

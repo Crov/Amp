@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'Songs in ' + playlist.name, stylesheets: ['/css/browse.css', '/css/dashboard.css'] }) %>
+</head>
+<body>
+    <%- include('partials/nav') %>
+    <% const base = `/playlists/${playlist._id}/songs`; %>
+    <main class="app-layout">
+        <%- include('partials/side-library') %>
+        <section class="page-content">
+            <%- include('partials/flash') %>
+
+            <section class="content-section">
+                <div class="section-head">
+                    <h2 class="section-title">Songs in <%= playlist.name %></h2>
+                    <a class="action-btn" href="/playlists/<%= playlist._id %>">Back to playlist</a>
+                </div>
+
+                <% if (entries.length === 0) { %>
+                    <p class="placeholder-text">This playlist is empty. Add songs below.</p>
+                <% } else { %>
+                    <div class="manage-list">
+                        <% entries.forEach(({ song }, index) => { %>
+                            <div class="manage-row">
+                                <img src="<%= song.coverImage || '/default_pfp.svg' %>" alt="">
+                                <div class="manage-row-text">
+                                    <h3><a href="/songs/<%= song._id %>"><%= index + 1 %>. <%= song.title %></a></h3>
+                                    <h4><%= song.artist?.username || 'Unknown artist' %> · <%= formatDuration(song.duration) %></h4>
+                                </div>
+                                <%- include('partials/deleteForm', {
+                                    action: `${base}/${song._id}/remove`,
+                                    message: `Remove "${song.title}" from this playlist?`,
+                                    label: 'Remove',
+                                    small: true
+                                }) %>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } %>
+            </section>
+
+            <section class="content-section">
+                <div class="page-header">
+                    <h2 class="section-title">Add songs</h2>
+                    <%- include('partials/searchbar', { basePath: base, q }) %>
+                </div>
+
+                <% if (candidates.length === 0) { %>
+                    <p class="placeholder-text"><%= q ? `No songs match "${q}" that aren't already in this playlist.` : 'Every song is already in this playlist.' %></p>
+                <% } else { %>
+                    <p class="muted list-lead"><%= q ? `Results for "${q}"` : 'Latest songs' %></p>
+                    <div class="manage-list">
+                        <% candidates.forEach(song => { %>
+                            <div class="manage-row">
+                                <img src="<%= song.coverImage || '/default_pfp.svg' %>" alt="">
+                                <div class="manage-row-text">
+                                    <h3><a href="/songs/<%= song._id %>"><%= song.title %></a></h3>
+                                    <h4><%= song.artist?.username || 'Unknown artist' %> · <%= formatDuration(song.duration) %></h4>
+                                </div>
+                                <form class="inline-form" action="<%= base %>" method="POST">
+                                    <input type="hidden" name="songId" value="<%= song._id %>">
+                                    <input type="hidden" name="q" value="<%= q %>">
+                                    <button class="action-btn small" type="submit">Add</button>
+                                </form>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } %>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

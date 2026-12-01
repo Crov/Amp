@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: album.title + ' - Album', stylesheets: ['/css/song.css', '/css/playlist.css', '/css/browse.css'] }) %>
+</head>
+<body>
+    <%- include('partials/nav') %>
+    <main class="app-layout">
+        <%- include('partials/side-library') %>
+
+        <section class="page-content">
+            <%- include('partials/flash') %>
+            <section class="song-header">
+                <img class="song-cover" src="<%= album.coverImage || '/default_pfp.svg' %>" alt="">
+
+                <div class="song-details">
+                    <h4>Album</h4>
+                    <h2 class="song-title"><%= album.title %></h2>
+                    <p class="song-meta">
+                        <% if (album.artist) { %>
+                            <a href="/artists/<%= album.artist._id %>"><%= album.artist.username %></a>
+                        <% } else { %>
+                            Unknown artist
+                        <% } %>
+                        · <%= album.releaseYear %>
+                        · <%= songs.length %> <%= songs.length === 1 ? 'song' : 'songs' %>, <%= formatDuration(totalDuration) %>
+                    </p>
+
+                    <% if (canManage) { %>
+                        <div class="song-actions">
+                            <a class="action-btn" href="/albums/<%= album._id %>/tracklist">Manage tracklist</a>
+                            <a class="action-btn" href="/albums/<%= album._id %>/edit">Edit album</a>
+                            <%- include('partials/deleteForm', {
+                                action: `/albums/${album._id}/delete`,
+                                message: 'Delete this album? Its songs are kept as singles.',
+                                label: 'Delete album'
+                            }) %>
+                        </div>
+                    <% } %>
+                </div>
+            </section>
+
+            <section class="content-section">
+                <h2 class="section-title">Tracklist</h2>
+                <div class="playlist-songs">
+                    <% if (songs.length === 0) { %>
+                        <p class="placeholder-text">This album doesn't have any songs yet.</p>
+                    <% } else songs.forEach((song, index) => { %>
+                        <div class="playlist-song">
+                            <span class="playlist-song-index"><%= index + 1 %></span>
+                            <%- include('partials/songCover', { song, small: true, fallbackCover: album.coverImage }) %>
+                            <div class="playlist-song-text">
+                                <h3><a href="/songs/<%= song._id %>"><%= song.title %></a></h3>
+                                <h4><%= song.artist?.username || 'Unknown artist' %></h4>
+                            </div>
+                            <span class="playlist-song-duration"><%= formatDuration(song.duration) %></span>
+                        </div>
+                    <% }) %>
+                </div>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: title + ' - Amp', stylesheets: ['/css/browse.css'] }) %>
+</head>
+<body>
+    <%- include('partials/nav') %>
+    <main class="app-layout">
+        <%- include('partials/side-library') %>
+        <section class="page-content">
+            <section class="content-section">
+                <%- include('partials/flash') %>
+                <div class="page-header">
+                    <h2 class="section-title"><%= title %></h2>
+                    <div class="page-header-actions">
+                        <%- include('partials/searchbar', { basePath, q }) %>
+                        <% if (locals.action) { %>
+                            <a class="action-btn" href="<%= action.href %>"><%= action.label %></a>
+                        <% } %>
+                    </div>
+                </div>
+
+                <% if (items.length === 0) { %>
+                    <p class="placeholder-text"><%= q ? `Nothing matches "${q}".` : emptyText %></p>
+                <% } else { %>
+                    <div class="card-grid">
+                        <% items.forEach(item => { %>
+                            <% if (item.song) { %>
+                                <div class="card card-song">
+                                    <%- include('partials/songCover', { song: item.song }) %>
+                                    <a class="card-link" href="<%= item.href %>"><h3><%= item.title %></h3></a>
+                                    <h4><%= item.subtitle %></h4>
+                                </div>
+                            <% } else { %>
+                                <a class="card" href="<%= item.href %>">
+                                    <img src="<%= item.image || '/default_pfp.svg' %>" alt="">
+                                    <h3><%= item.title %></h3>
+                                    <% if (item.subtitle) { %>
+                                        <h4><%= item.subtitle %></h4>
+                                    <% } %>
+                                </a>
+                            <% } %>
+                        <% }) %>
+                    </div>
+                    <%- include('partials/pagination', { pagination, basePath, q }) %>
+                <% } %>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

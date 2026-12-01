@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'Edit profile - Amp', stylesheets: ['/css/forms.css'] }) %>
+</head>
+<body>
+    <%- include('partials/nav') %>
+    <main class="form-page">
+        <section class="form-card">
+            <h1><%= isSelf ? 'Edit your profile' : `Edit ${target.username}` %></h1>
+
+            <% if (locals.error) { %>
+                <p class="form-error" role="alert"><%= error %></p>
+            <% } %>
+
+            <form class="form" action="/users/<%= target._id %>/edit" method="POST" enctype="multipart/form-data">
+                <label class="form-field">
+                    <span>Username</span>
+                    <input type="text" name="username" minlength="3" maxlength="16" value="<%= values.username || '' %>" autocomplete="username" required>
+                </label>
+                <% if (canChangeRole) { %>
+                    <label class="form-field">
+                        <span>Role</span>
+                        <select name="role">
+                            <option value="user" <%= values.role === 'user' ? 'selected' : '' %>>User</option>
+                            <option value="artist" <%= values.role === 'artist' ? 'selected' : '' %>>Artist</option>
+                        </select>
+                    </label>
+                <% } %>
+                <label class="form-field">
+                    <span>Profile picture</span>
+                    <% if (target.profilePicture) { %>
+                        <img class="form-preview" src="<%= target.profilePicture %>" alt="Current picture">
+                    <% } %>
+                    <input type="file" name="profilePicture" accept="image/jpeg,image/png,image/webp">
+                    <small>Leave empty to keep the current picture. JPG, PNG or WebP, up to 5 MB</small>
+                </label>
+                <button class="form-submit" type="submit">Save changes</button>
+            </form>
+        </section>
+
+        <% if (isSelf) { %>
+            <section class="form-card">
+                <h2>Change password</h2>
+
+                <% if (locals.passwordError) { %>
+                    <p class="form-error" role="alert"><%= passwordError %></p>
+                <% } %>
+
+                <form class="form" action="/users/<%= target._id %>/password" method="POST">
+                    <label class="form-field">
+                        <span>Current password</span>
+                        <input type="password" name="currentPassword" autocomplete="current-password" required>
+                    </label>
+                    <label class="form-field">
+                        <span>New password</span>
+                        <input type="password" name="newPassword" minlength="12" autocomplete="new-password" required>
+                        <small>At least 12 characters</small>
+                    </label>
+                    <label class="form-field">
+                        <span>Confirm new password</span>
+                        <input type="password" name="confirmPassword" minlength="12" autocomplete="new-password" required>
+                    </label>
+                    <button class="form-submit" type="submit">Change password</button>
+                </form>
+            </section>
+        <% } %>
+
+        <% if (target.role !== 'admin') { %>
+            <section class="form-card">
+                <h2>Delete <%= isSelf ? 'your account' : 'this account' %></h2>
+                <p class="hint">
+                    This permanently deletes the account and its playlists<%= target.role === 'artist' ? ', plus its artist with all songs and albums' : '' %>. It cannot be undone.
+                </p>
+
+                <% if (locals.deleteError) { %>
+                    <p class="form-error" role="alert"><%= deleteError %></p>
+                <% } %>
+
+                <form class="form" action="/users/<%= target._id %>/delete" method="POST"
+                      data-confirm="Delete <%= isSelf ? 'your account' : target.username %> permanently?">
+                    <% if (isSelf) { %>
+                        <label class="form-field">
+                            <span>Confirm with your password</span>
+                            <input type="password" name="password" autocomplete="current-password" required>
+                        </label>
+                    <% } %>
+                    <button class="form-danger" type="submit">Delete account</button>
+                </form>
+            </section>
+        <% } %>
+
+        <a class="form-link" href="/users/<%= target._id %>">Back to profile</a>
+    </main>
+</body>
+</html>

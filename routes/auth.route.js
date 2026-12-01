@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/auth.controller');
 const { body, validationResult } = require('express-validator');
+const { authAttempts } = require('../middleware/rateLimit');
 
 const validateRegistration = [
     body('username')
@@ -47,12 +48,12 @@ const validationResults = (view) => (req, res, next) => {
 router.get('/login', (req, res) => {
     res.render('login');
 });
-router.post('/login', validateLogin, validationResults('login'), authController.login);
+router.post('/login', authAttempts, validateLogin, validationResults('login'), authController.login);
 
 router.get('/register', (req, res) => {
     res.render('register');
 });
-router.post('/register', validateRegistration, validationResults('register'), authController.register);
+router.post('/register', authAttempts, validateRegistration, validationResults('register'), authController.register);
 
 router.post('/logout', authController.logout);
 

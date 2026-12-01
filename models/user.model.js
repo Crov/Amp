@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { paginate, removeFilesOnDelete } = require('./plugins');
 
 const userSchema = new mongoose.Schema({
     username: {
@@ -54,5 +55,25 @@ const userSchema = new mongoose.Schema({
         trim: true
     }
 }, { timestamps: true });
+
+userSchema.plugin(paginate);
+userSchema.plugin(removeFilesOnDelete(['profilePicture']));
+
+userSchema.pre('deleteOne', { document: true, query: false }, async function () {
+    const artist = await this.model('Artist').findOne({ owner: this._id });
+    if (artist) await artist.deleteOne();
+
+    const playlists = await this.model('Playlist').find({ owner: this._id });
+    for (const playlist of playlists) await playlist.deleteOne();
+
+    await this.model('Song').updateMany(
+        { _id: { $in: this.likedSongs } },
+        { $inc: { likeCount: -1 } }
+    );
+});
+
+userSchema.index({ role: 1, createdAt: -1 });
+userSchema.index({ likedSongs: 1 });
+userSchema.index({ 'recentlyPlayed.song': 1 });
 
 module.exports = mongoose.model('User', userSchema);

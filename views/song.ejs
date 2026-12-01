@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: song.title + ' - Song', stylesheets: ['/css/song.css'] }) %>
+    <%- include('partials/head', { title: song.title + ' - Song', stylesheets: ['/css/song.css', '/css/browse.css'], scripts: ['/js/player.js'] }) %>
 </head>
 <body>
     <%- include('partials/nav') %>
@@ -9,6 +9,7 @@
         <%- include('partials/side-library') %>
 
         <section class="page-content">
+            <%- include('partials/flash') %>
             <section class="song-header">
                 <img class="song-cover" src="<%= song.coverImage || '/default_pfp.svg' %>" alt="">
 
@@ -22,16 +23,36 @@
                             Unknown artist
                         <% } %>
                         <% if (song.album) { %>
-                            · <%= song.album.title %>
+                            · <a href="/albums/<%= song.album._id %>"><%= song.album.title %></a>
                         <% } %>
                         · <%= formatDuration(song.duration) %>
                     </p>
                     <p class="song-meta"><%= song.playCount %> plays · <%= song.likeCount %> likes</p>
 
+                    <% if (song.audioFile) { %>
+                        <audio class="song-player" controls preload="none" src="<%= song.audioFile %>"
+                               <% if (locals.currentUser) { %>data-play-url="/songs/<%= song._id %>/play"<% } %>></audio>
+                    <% } else { %>
+                        <p class="placeholder-text">No audio has been uploaded for this song yet.</p>
+                    <% } %>
+
                     <% if (locals.currentUser) { %>
                         <div class="song-actions">
                             <form action="/songs/<%= song._id %>/like" method="POST">
-                                <button class="action-btn <%= liked ? 'active' : '' %>" type="submit"><%= liked ? 'Liked' : 'Like' %></button>
+                                <button class="action-btn <%= liked ? 'active' : '' %>" type="submit">
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        width="20"
+                                        height="20"
+                                        fill="<%= liked ? 'currentColor' : 'none' %>"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/>
+                                    </svg>
+                                </button>
                             </form>
 
                             <% if (libraryPlaylists.length > 0) { %>
@@ -47,8 +68,15 @@
                                 <p class="placeholder-text">You don't have any playlists yet.</p>
                             <% } %>
                         </div>
-                        <% if (locals.notice) { %>
-                            <p class="song-notice"><%= notice %></p>
+                        <% if (canManage) { %>
+                            <div class="song-actions">
+                                <a class="action-btn" href="/songs/<%= song._id %>/edit">Edit song</a>
+                                <%- include('partials/deleteForm', {
+                                    action: `/songs/${song._id}/delete`,
+                                    message: 'Delete this song? It will also be removed from playlists, likes and recently played.',
+                                    label: 'Delete song'
+                                }) %>
+                            </div>
                         <% } %>
                     <% } else { %>
                         <p class="song-meta"><a href="/login">Log in</a> to like this song or add it to a playlist.</p>

@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { paginate, removeFilesOnDelete } = require('./plugins');
 
 const playlistSchema = new mongoose.Schema({
     name: {
@@ -37,5 +38,12 @@ const playlistSchema = new mongoose.Schema({
         trim: true
     }
 }, { timestamps: true });
+
+playlistSchema.plugin(paginate);
+playlistSchema.plugin(removeFilesOnDelete(['playlistImage']));
+
+playlistSchema.index({ owner: 1, updatedAt: -1 });
+playlistSchema.index({ isPublic: 1, updatedAt: -1 });
+playlistSchema.index({ 'songs.song': 1 });
 
 module.exports = mongoose.model('Playlist', playlistSchema);

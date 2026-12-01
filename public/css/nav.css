@@ -8,7 +8,7 @@ nav {
     justify-content: space-between;
     gap: 12px;
     padding: 20px 36px;
-    background: linear-gradient(to bottom, rgba(3, 8, 9, 0.72), rgba(3, 8, 9, 0));
+    background: linear-gradient(to bottom, rgba(3, 8, 9, 0.7) 50%, rgba(3, 8, 9, 0));
 }
 
 .nav-actions {
@@ -117,4 +117,25 @@ a.brand:hover .brand-mark {
 
 a.brand:hover .brand-mark img {
     filter: brightness(0) saturate(100%) invert(100%) sepia(75%) saturate(1965%) hue-rotate(16deg) brightness(107%) contrast(87%);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: 28px;
+}
+
+.nav-links a {
+    padding: 8px 12px;
+    border-radius: 999px;
+    color: #c9c9c5;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 180ms ease;
+}
+
+.nav-links a:hover {
+    color: var(--primary);
 }

@@ -1,22 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: 'Home - Amp' }) %>
+    <%- include('partials/head', { title: 'Home - Amp', stylesheets: ['/css/browse.css'] }) %>
 </head>
 <body>
     <%- include('partials/nav') %>
     <main class="app-layout">
         <%- include('partials/side-library') %>
         <section class="page-content">
+            <%- include('partials/flash') %>
             <section class="content-section">
-                <h2 class="section-title">Recent Songs</h2>
+                <div class="section-head">
+                    <h2 class="section-title">Recent Songs</h2>
+                    <a class="action-btn small" href="/songs">See all</a>
+                </div>
                 <div class="card-row">
                     <% if (songs.length === 0) { %>
                         <p class="placeholder-text">No songs yet.</p>
                     <% } else songs.forEach(song => { %>
                         <div class="card card-song">
+                            <%- include('partials/songCover', { song }) %>
                             <a class="card-link" href="/songs/<%= song._id %>">
-                                <img src="<%= song.coverImage || '/default_pfp.svg' %>" alt="">
                                 <h3><%= song.title %></h3>
                             </a>
                             <% if (song.artist) { %>
@@ -30,7 +34,10 @@
             </section>
 
             <section class="content-section">
-                <h2 class="section-title">Artists</h2>
+                <div class="section-head">
+                    <h2 class="section-title">Artists</h2>
+                    <a class="action-btn small" href="/artists">See all</a>
+                </div>
                 <div class="card-row">
                     <% if (artists.length === 0) { %>
                         <p class="placeholder-text">No artists yet.</p>
@@ -44,7 +51,10 @@
             </section>
 
             <section class="content-section">
-                <h2 class="section-title">Playlists</h2>
+                <div class="section-head">
+                    <h2 class="section-title">Playlists</h2>
+                    <a class="action-btn small" href="/playlists">See all</a>
+                </div>
                 <div class="card-row">
                     <% if (playlists.length === 0) { %>
                         <p class="placeholder-text">No playlists yet.</p>

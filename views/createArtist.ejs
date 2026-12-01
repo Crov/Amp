@@ -1,33 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: 'Create artist - Amp', stylesheets: ['/css/auth.css'] }) %>
+    <%- include('partials/head', { title: 'Create artist - Amp', stylesheets: ['/css/forms.css'] }) %>
 </head>
 <body>
     <%- include('partials/nav') %>
-    <main class="page">
-        <section class="auth-card">
+    <main class="form-page">
+        <section class="form-card">
             <h1>Create your artist profile</h1>
+            <p class="hint">Each account manages one artist. Songs and albums are added from the artist portal.</p>
 
             <% if (locals.error) { %>
-                <p class="form-error"><%= error %></p>
+                <p class="form-error" role="alert"><%= error %></p>
             <% } %>
 
-            <form class="auth-form" action="/artists" method="POST" enctype="multipart/form-data">
-                <label class="field">
+            <form class="form" action="/artists" method="POST" enctype="multipart/form-data">
+                <label class="form-field">
                     <span>Artist name</span>
-                    <input type="text" name="username" minlength="3" maxlength="26" required>
+                    <input type="text" name="username" minlength="3" maxlength="26" value="<%= values.username || '' %>" required>
                 </label>
-                <label class="field">
+                <label class="form-field">
                     <span>Bio</span>
-                    <textarea name="bio"></textarea>
+                    <textarea name="bio" maxlength="1000"><%= values.bio || '' %></textarea>
                 </label>
-                <label class="field">
+                <label class="form-field">
                     <span>Profile picture</span>
                     <input type="file" name="profilePicture" accept="image/jpeg,image/png,image/webp">
+                    <small>JPG, PNG or WebP, up to 5 MB</small>
                 </label>
-                <button class="submit" type="submit">Create artist</button>
+                <button class="form-submit" type="submit">Create artist</button>
             </form>
+
+            <a class="form-link" href="/artists/portal">Cancel</a>
         </section>
     </main>
 </body>

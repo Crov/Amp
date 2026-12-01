@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: (album ? 'Edit album' : 'Create album') + ' - Amp', stylesheets: ['/css/forms.css'] }) %>
+</head>
+<body>
+    <%- include('partials/nav') %>
+    <% const action = album ? `/albums/${album._id}/edit` : `/artists/${artist._id}/albums`; %>
+    <main class="form-page">
+        <section class="form-card">
+            <h1><%= album ? 'Edit album' : 'Create an album' %></h1>
+            <p class="hint">By <%= artist.username %>. Songs are assigned to the album afterwards from the tracklist page.</p>
+
+            <% if (locals.error) { %>
+                <p class="form-error" role="alert"><%= error %></p>
+            <% } %>
+
+            <form class="form" action="<%= action %>" method="POST" enctype="multipart/form-data">
+                <label class="form-field">
+                    <span>Title</span>
+                    <input type="text" name="title" maxlength="100" value="<%= values.title || '' %>" required>
+                </label>
+                <label class="form-field">
+                    <span>Release year</span>
+                    <input type="number" name="releaseYear" min="1900" max="<%= new Date().getFullYear() + 1 %>" value="<%= values.releaseYear || new Date().getFullYear() %>">
+                </label>
+                <label class="form-field">
+                    <span>Cover picture</span>
+                    <% if (album && album.coverImage) { %>
+                        <img class="form-preview" src="<%= album.coverImage %>" alt="Current cover">
+                    <% } %>
+                    <input type="file" name="coverImage" accept="image/jpeg,image/png,image/webp">
+                    <small><%= album ? 'Leave empty to keep the current cover. ' : '' %>JPG, PNG or WebP, up to 5 MB</small>
+                </label>
+                <button class="form-submit" type="submit"><%= album ? 'Save changes' : 'Create album' %></button>
+            </form>
+
+            <a class="form-link" href="<%= album ? `/albums/${album._id}` : `/artists/${artist._id}/portal` %>">Cancel</a>
+        </section>
+    </main>
+</body>
+</html>

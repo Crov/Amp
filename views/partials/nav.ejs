@@ -2,8 +2,18 @@
     <%- include('brand', { isStatic: locals.minimal }) %>
     <% if (!locals.minimal) { %>
         <% const me = locals.currentUser; %>
+        <div class="nav-links">
+            <a href="/artists">Artists</a>
+            <a href="/songs">Songs</a>
+            <a href="/albums">Albums</a>
+            <a href="/playlists">Playlists</a>
+            <% if (me) { %><a href="/users">Users</a><% } %>
+        </div>
         <div class="nav-actions">
             <% if (me) { %>
+                <% if (me.role === 'admin') { %>
+                    <a class="nav-btn" href="/admin">Admin</a>
+                <% } %>
                 <% if (['artist', 'admin'].includes(me.role)) { %>
                     <a class="nav-btn" href="/artists/portal">Artist Portal</a>
                 <% } %>
@@ -18,3 +28,6 @@
         </div>
     <% } %>
 </nav>
+<% if (!locals.minimal) { %>
+    <%- include('player') %>
+<% } %>

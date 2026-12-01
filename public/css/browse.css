@@ -1,0 +1,65 @@
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.page-header .section-title {
+    margin-bottom: 0;
+}
+
+.page-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-form {
+    display: flex;
+    gap: 8px;
+}
+
+.search-form input {
+    width: 220px;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    outline: none;
+    background: rgba(10, 10, 10, 0.72);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+}
+
+.search-form input:focus {
+    border-color: var(--primary);
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 32px;
+}
+
+.pagination-status {
+    color: #9a9a94;
+    font-size: 13px;
+}
+
+.flash {
+    margin-bottom: 20px;
+    padding: 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--primary) 8%, transparent);
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 700;
+}
